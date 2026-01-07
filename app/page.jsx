@@ -1,17 +1,17 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
+import Calendar from "./components/Calendar";
+import confetti from "canvas-confetti";
 
 export default function Home() {
-  const [checkins, setCheckins] = useState([]);
+  const [checkinDates, setCheckinDates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
-  const [formData, setFormData] = useState({
-    date: new Date().toISOString().split('T')[0],
-    content: ''
-  });
+  const [success, setSuccess] = useState(false);
+  const currentYear = new Date().getFullYear();
+  const totalGoal = 300;
 
   // Fetch checkins on component mount
   useEffect(() => {
@@ -21,141 +21,141 @@ export default function Home() {
   const fetchCheckins = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/checkins');
+      const response = await fetch("/api/checkins");
       if (!response.ok) {
-        throw new Error('Failed to fetch checkins');
+        throw new Error("Failed to fetch checkins");
       }
       const data = await response.json();
-      setCheckins(data);
+      setCheckinDates(data);
       setError(null);
     } catch (err) {
-      setError('Erro ao carregar check-ins. Tente novamente.');
-      console.error('Error fetching checkins:', err);
+      setError("Erro ao carregar check-ins. Tente novamente.");
+      console.error("Error fetching checkins:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const triggerConfetti = () => {
+    const duration = 3000;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+    function randomInRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    const interval = setInterval(function () {
+      const timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      const particleCount = 50 * (timeLeft / duration);
+      confetti({
+        ...defaults,
+        particleCount,
+        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+      });
+      confetti({
+        ...defaults,
+        particleCount,
+        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+      });
+    }, 250);
+  };
+
+  const handleCheckin = async () => {
     setSubmitting(true);
     setError(null);
-    setSuccess(null);
+    setSuccess(false);
 
     try {
-      const response = await fetch('/api/checkins', {
-        method: 'POST',
+      const response = await fetch("/api/checkins", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
       });
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to create checkin');
+        throw new Error(errorData.error || "Failed to create checkin");
       }
 
       const newCheckin = await response.json();
-      setCheckins([newCheckin, ...checkins]);
-      setFormData({
-        date: new Date().toISOString().split('T')[0],
-        content: ''
-      });
-      setSuccess('Check-in registrado com sucesso!');
+      const today = new Date().toISOString().split("T")[0];
+      
+      // Add today to checkin dates
+      setCheckinDates([...checkinDates, today]);
+      
+      // Trigger confetti
+      triggerConfetti();
+      
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      setError(err.message || 'Erro ao registrar check-in. Tente novamente.');
-      console.error('Error creating checkin:', err);
+      setError(err.message || "Erro ao registrar check-in. Tente novamente.");
+      console.error("Error creating checkin:", err);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
-  };
-
-  const formatDateTime = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
+  const checkinCount = checkinDates.length;
+  const progress = (checkinCount / totalGoal) * 100;
+  const today = new Date().toISOString().split("T")[0];
+  const hasCheckedInToday = checkinDates.includes(today);
 
   return (
     <div className="container">
       <h1>📝 Meu Check-in Diário</h1>
 
-      <div className="form-section">
-        <h2>Novo Check-in</h2>
-        {error && <div className="error">{error}</div>}
-        {success && <div className="success">{success}</div>}
-        
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="date">Data:</label>
-            <input
-              type="date"
-              id="date"
-              value={formData.date}
-              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="content">Conteúdo:</label>
-            <textarea
-              id="content"
-              value={formData.content}
-              onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-              placeholder="Descreva seu check-in do dia..."
-              required
-            />
-          </div>
-
-          <button type="submit" disabled={submitting}>
-            {submitting ? 'Registrando...' : 'Registrar Check-in'}
-          </button>
-        </form>
+      <div className="stats-section">
+        <div className="stats-card">
+          <div className="stats-number">{checkinCount}</div>
+          <div className="stats-label">de {totalGoal} check-ins</div>
+        </div>
+        <div className="progress-bar-container">
+          <div
+            className="progress-bar"
+            style={{ width: `${Math.min(progress, 100)}%` }}
+          />
+        </div>
       </div>
 
-      <div className="checkins-section">
-        <h2>Check-ins Registrados</h2>
-        
+      <div className="checkin-section">
+        <button
+          onClick={handleCheckin}
+          disabled={submitting || hasCheckedInToday}
+          className={`checkin-button ${hasCheckedInToday ? "disabled" : ""} ${
+            success ? "success" : ""
+          }`}
+        >
+          {submitting
+            ? "Registrando..."
+            : hasCheckedInToday
+            ? "✓ Check-in já feito hoje!"
+            : "Fazer Check-in Hoje"}
+        </button>
+
+        {error && <div className="error-message">{error}</div>}
+        {success && (
+          <div className="success-message">
+            🎉 Check-in registrado com sucesso!
+          </div>
+        )}
+      </div>
+
+      <div className="calendar-section">
+        <h2>Calendário {currentYear}</h2>
         {loading ? (
-          <div className="loading">Carregando check-ins...</div>
-        ) : checkins.length === 0 ? (
-          <div className="empty-state">
-            <p>Nenhum check-in registrado ainda.</p>
-            <p>Comece registrando seu primeiro check-in acima!</p>
-          </div>
+          <div className="loading">Carregando calendário...</div>
         ) : (
-          <div className="checkins-list">
-            {checkins.map((checkin) => (
-              <div key={checkin.id} className="checkin-item">
-                <div className="checkin-date">
-                  📅 {formatDate(checkin.date)}
-                </div>
-                <div className="checkin-content">{checkin.content}</div>
-                <div className="checkin-meta">
-                  Registrado em: {formatDateTime(checkin.created_at)}
-                </div>
-              </div>
-            ))}
-          </div>
+          <Calendar checkinDates={checkinDates} currentYear={currentYear} />
         )}
       </div>
     </div>
   );
 }
-
