@@ -1,175 +1,21 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Calendar from "./components/Calendar";
-import CalendarSkeleton from "./components/CalendarSkeleton";
-import StatsSkeleton from "./components/StatsSkeleton";
-import ButtonSkeleton from "./components/ButtonSkeleton";
-import confetti from "canvas-confetti";
+import Link from "next/link";
 
 export default function Home() {
-  const [checkinDates, setCheckinDates] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(false);
-  const currentYear = new Date().getFullYear();
-  const totalGoal = 300;
-
-  // Fetch checkins on component mount
-  useEffect(() => {
-    fetchCheckins();
-  }, []);
-
-  const fetchCheckins = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch("/api/checkins");
-      if (!response.ok) {
-        throw new Error("Failed to fetch checkins");
-      }
-      const data = await response.json();
-      setCheckinDates(data);
-      setError(null);
-    } catch (err) {
-      setError("Erro ao carregar check-ins. Tente novamente.");
-      console.error("Error fetching checkins:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const triggerConfetti = () => {
-    const duration = 3000;
-    const animationEnd = Date.now() + duration;
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
-
-    function randomInRange(min, max) {
-      return Math.random() * (max - min) + min;
-    }
-
-    const interval = setInterval(function () {
-      const timeLeft = animationEnd - Date.now();
-
-      if (timeLeft <= 0) {
-        return clearInterval(interval);
-      }
-
-      const particleCount = 50 * (timeLeft / duration);
-      confetti({
-        ...defaults,
-        particleCount,
-        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
-      });
-      confetti({
-        ...defaults,
-        particleCount,
-        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
-      });
-    }, 250);
-  };
-
-  const handleCheckin = async () => {
-    setSubmitting(true);
-    setError(null);
-    setSuccess(false);
-
-    try {
-      const response = await fetch("/api/checkins", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to create checkin");
-      }
-
-      const newCheckin = await response.json();
-      const today = new Date().toISOString().split("T")[0];
-      
-      // Add today to checkin dates
-      setCheckinDates([...checkinDates, today]);
-      
-      // Trigger confetti
-      triggerConfetti();
-      
-      setSuccess(true);
-      setTimeout(() => setSuccess(false), 3000);
-    } catch (err) {
-      setError(err.message || "Erro ao registrar check-in. Tente novamente.");
-      console.error("Error creating checkin:", err);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const checkinCount = checkinDates.length;
-  const progress = (checkinCount / totalGoal) * 100;
-  const today = new Date().toISOString().split("T")[0];
-  const hasCheckedInToday = checkinDates.includes(today);
-
   return (
     <div className="container">
       <h1>📝 Meu Check-in Diário</h1>
-
-      {loading ? (
-        <StatsSkeleton />
-      ) : (
-        <div className="stats-section">
-          <div className="stats-card">
-            <div className="stats-number">{checkinCount}</div>
-            <div className="stats-label">de {totalGoal} check-ins</div>
-          </div>
-          <div className="progress-bar-container">
-            <div
-              className="progress-bar"
-              style={{ width: `${Math.min(progress, 100)}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      {loading ? (
-        <ButtonSkeleton />
-      ) : (
-        <div className="checkin-section">
-          <button
-            onClick={handleCheckin}
-            disabled={submitting || hasCheckedInToday}
-            className={`checkin-button ${hasCheckedInToday ? "disabled" : ""} ${
-              success ? "success" : ""
-            }`}
-          >
-            {submitting
-              ? "Registrando..."
-              : hasCheckedInToday
-              ? "✓ Check-in já feito hoje!"
-              : "Fazer Check-in Hoje"}
-          </button>
-
-          {error && (
-            <div className="toast toast-error">
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className="toast toast-success">
-              🎉 Check-in registrado com sucesso!
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="calendar-section">
-        <h2>Calendário {currentYear}</h2>
-        {loading ? (
-          <CalendarSkeleton />
-        ) : (
-          <Calendar checkinDates={checkinDates} currentYear={currentYear} />
-        )}
+      <div style={{ textAlign: "center", padding: "3rem 1rem" }}>
+        <p style={{ fontSize: "1.2rem", marginBottom: "2rem", color: "#666" }}>
+          Acesse sua página de check-in usando seu username na URL:
+        </p>
+        <p style={{ fontSize: "1.5rem", fontWeight: "600", color: "#667eea" }}>
+          /[seu-username]
+        </p>
+        <p style={{ fontSize: "0.9rem", marginTop: "2rem", color: "#999" }}>
+          Exemplo: <code style={{ background: "#f0f0f0", padding: "0.2rem 0.5rem", borderRadius: "4px" }}>/joao</code> ou <code style={{ background: "#f0f0f0", padding: "0.2rem 0.5rem", borderRadius: "4px" }}>/maria123</code>
+        </p>
       </div>
     </div>
   );
