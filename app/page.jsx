@@ -2,6 +2,9 @@
 
 import { useState, useEffect } from "react";
 import Calendar from "./components/Calendar";
+import CalendarSkeleton from "./components/CalendarSkeleton";
+import StatsSkeleton from "./components/StatsSkeleton";
+import ButtonSkeleton from "./components/ButtonSkeleton";
 import confetti from "canvas-confetti";
 
 export default function Home() {
@@ -112,46 +115,58 @@ export default function Home() {
     <div className="container">
       <h1>📝 Meu Check-in Diário</h1>
 
-      <div className="stats-section">
-        <div className="stats-card">
-          <div className="stats-number">{checkinCount}</div>
-          <div className="stats-label">de {totalGoal} check-ins</div>
-        </div>
-        <div className="progress-bar-container">
-          <div
-            className="progress-bar"
-            style={{ width: `${Math.min(progress, 100)}%` }}
-          />
-        </div>
-      </div>
-
-      <div className="checkin-section">
-        <button
-          onClick={handleCheckin}
-          disabled={submitting || hasCheckedInToday}
-          className={`checkin-button ${hasCheckedInToday ? "disabled" : ""} ${
-            success ? "success" : ""
-          }`}
-        >
-          {submitting
-            ? "Registrando..."
-            : hasCheckedInToday
-            ? "✓ Check-in já feito hoje!"
-            : "Fazer Check-in Hoje"}
-        </button>
-
-        {error && <div className="error-message">{error}</div>}
-        {success && (
-          <div className="success-message">
-            🎉 Check-in registrado com sucesso!
+      {loading ? (
+        <StatsSkeleton />
+      ) : (
+        <div className="stats-section">
+          <div className="stats-card">
+            <div className="stats-number">{checkinCount}</div>
+            <div className="stats-label">de {totalGoal} check-ins</div>
           </div>
-        )}
-      </div>
+          <div className="progress-bar-container">
+            <div
+              className="progress-bar"
+              style={{ width: `${Math.min(progress, 100)}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {loading ? (
+        <ButtonSkeleton />
+      ) : (
+        <div className="checkin-section">
+          <button
+            onClick={handleCheckin}
+            disabled={submitting || hasCheckedInToday}
+            className={`checkin-button ${hasCheckedInToday ? "disabled" : ""} ${
+              success ? "success" : ""
+            }`}
+          >
+            {submitting
+              ? "Registrando..."
+              : hasCheckedInToday
+              ? "✓ Check-in já feito hoje!"
+              : "Fazer Check-in Hoje"}
+          </button>
+
+          {error && (
+            <div className="toast toast-error">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="toast toast-success">
+              🎉 Check-in registrado com sucesso!
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="calendar-section">
         <h2>Calendário {currentYear}</h2>
         {loading ? (
-          <div className="loading">Carregando calendário...</div>
+          <CalendarSkeleton />
         ) : (
           <Calendar checkinDates={checkinDates} currentYear={currentYear} />
         )}

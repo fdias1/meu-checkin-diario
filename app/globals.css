@@ -15,15 +15,20 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 body {
   color: #333;
   padding: 2rem 1rem;
+  width: 100%;
 }
 
 .container {
   max-width: 900px;
+  width: 100%;
   margin: 0 auto;
   background: white;
   border-radius: 12px;
@@ -137,22 +142,41 @@ h2 {
   }
 }
 
-.error-message {
-  background: #fee;
-  color: #c33;
-  padding: 1rem;
+/* Toast notifications (floating) */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1rem 1.5rem;
   border-radius: 8px;
-  margin-top: 1rem;
-  border-left: 4px solid #c33;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  animation: slideDown 0.3s ease-out;
+  max-width: 90%;
+  text-align: center;
 }
 
-.success-message {
-  background: #efe;
-  color: #27ae60;
-  padding: 1rem;
-  border-radius: 8px;
-  margin-top: 1rem;
-  border-left: 4px solid #27ae60;
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.toast-success {
+  background: #27ae60;
+  color: white;
+  font-weight: 600;
+}
+
+.toast-error {
+  background: #e74c3c;
+  color: white;
   font-weight: 600;
 }
 
@@ -165,6 +189,7 @@ h2 {
   margin-top: 1rem;
   overflow: hidden;
   width: 100%;
+  padding-bottom: 15px;
 }
 
 .calendar-grid {
@@ -282,8 +307,141 @@ h2 {
   color: #667eea;
 }
 
+/* Calendar Skeleton */
+.calendar-skeleton {
+  margin-top: 1rem;
+}
+
+.skeleton-header {
+  display: flex;
+  gap: 8px;
+}
+
+.skeleton-day-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 40px;
+}
+
+.skeleton-day-label {
+  height: 11px;
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: loading 1.5s ease-in-out infinite;
+  border-radius: 2px;
+}
+
+.skeleton-weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.skeleton-row {
+  display: flex;
+  gap: 2px;
+  height: 11px;
+}
+
+.skeleton-cell {
+  width: 11px;
+  height: 11px;
+  min-width: 11px;
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: loading 1.5s ease-in-out infinite;
+  border-radius: 2px;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Stats Skeleton */
+.skeleton-stats-number {
+  width: 120px;
+  height: 3rem;
+  margin: 0 auto;
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: loading 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+.skeleton-stats-label {
+  width: 150px;
+  height: 1.1rem;
+  margin: 0.5rem auto 0;
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: loading 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+.skeleton-progress-bar {
+  width: 100%;
+  height: 12px;
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: loading 1.5s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+/* Button Skeleton */
+.skeleton-button {
+  width: 200px;
+  height: 48px;
+  margin: 0 auto;
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e0e0e0 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: loading 1.5s ease-in-out infinite;
+  border-radius: 8px;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
+  html,
+  body {
+    align-items: flex-start;
+  }
+
   body {
     padding: 1rem 0.5rem;
   }
