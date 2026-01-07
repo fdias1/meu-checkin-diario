@@ -5,8 +5,8 @@ Aplicativo simples para registrar check-ins diários, construído com Next.js e 
 ## 🚀 Tecnologias
 
 - **Next.js 14** - Framework React com App Router
-- **Vercel Postgres** - Banco de dados PostgreSQL gerenciado
-- **@vercel/postgres** - Cliente oficial para Vercel Postgres
+- **MongoDB Atlas** - Banco de dados NoSQL gerenciado
+- **mongodb** - Driver oficial do MongoDB para Node.js
 
 ## 📋 Funcionalidades
 
@@ -18,30 +18,28 @@ Aplicativo simples para registrar check-ins diários, construído com Next.js e 
 ## 🛠️ Configuração Local
 
 1. Clone o repositório:
+
 ```bash
 git clone <seu-repositorio>
 cd meu-checkin-diario
 ```
 
 2. Instale as dependências:
+
 ```bash
 npm install
 ```
 
 3. Configure as variáveis de ambiente:
    - Crie um arquivo `.env.local` na raiz do projeto
-   - Adicione as variáveis do Vercel Postgres (obtidas no dashboard da Vercel):
+   - Adicione a variável do MongoDB (obtida no dashboard da Vercel):
+
 ```
-POSTGRES_URL=your_postgres_url
-POSTGRES_PRISMA_URL=your_prisma_url
-POSTGRES_URL_NON_POOLING=your_non_pooling_url
-POSTGRES_USER=your_user
-POSTGRES_HOST=your_host
-POSTGRES_PASSWORD=your_password
-POSTGRES_DATABASE=your_database
+MONGODB_URI=your_mongodb_connection_string
 ```
 
 4. Execute o projeto em desenvolvimento:
+
 ```bash
 npm run dev
 ```
@@ -56,38 +54,52 @@ npm run dev
 
 1. **Preparar Git**: Execute `bash setup-git.sh` ou configure manualmente
 2. **Criar repositório no GitHub** e fazer push do código
-3. **Criar Vercel Postgres**: Dashboard Vercel → Storage → Create Database → Postgres (Hobby Free)
+3. **Criar MongoDB na Vercel**: Dashboard Vercel → Storage → Create Database → MongoDB (ou via Marketplace)
 4. **Deploy**: Conectar repositório GitHub na Vercel → Deploy automático
 
 ### Detalhes
 
-#### 1. Criar Vercel Postgres
+#### 1. Criar MongoDB na Vercel
 
 1. Acesse o [dashboard da Vercel](https://vercel.com/dashboard)
-2. Vá em **Storage** → **Create Database** → **Postgres**
-3. Selecione o plano **Hobby (Free)**
-4. Escolha a região (recomendado: mesma do projeto)
-5. Crie o banco de dados
-6. **As variáveis de ambiente serão criadas automaticamente!**
+2. Vá em **Storage** → **Create Database** → **MongoDB**
+   - OU acesse o [Vercel Marketplace](https://vercel.com/marketplace/mongodbatlas) e instale a integração MongoDB Atlas
+3. Se você criou via Marketplace:
+   - Pode criar um novo cluster ou conectar-se a um existente
+   - A integração configurará automaticamente a variável `MONGODB_URI`
+4. Se criou via Storage:
+   - Configure o MongoDB Atlas manualmente
+   - Adicione a variável `MONGODB_URI` no projeto Vercel
+5. **A variável de ambiente `MONGODB_URI` será configurada automaticamente se usar o Marketplace!**
 
-#### 2. Criar Schema do Banco
+#### 2. Configurar MongoDB Atlas (se necessário)
 
-O schema será criado **automaticamente** na primeira requisição à API. Ou execute manualmente no SQL Editor da Vercel:
+Se você criou o MongoDB manualmente:
 
-```sql
-CREATE TABLE IF NOT EXISTS checkins (
-  id SERIAL PRIMARY KEY,
-  date DATE NOT NULL,
-  content TEXT NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+1. Acesse [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+2. Configure Network Access: Adicione IP `0.0.0.0/0` (permitir todos) ou configure IPs da Vercel
+3. Crie um usuário de banco de dados
+4. Obtenha a connection string no formato: `mongodb+srv://user:password@cluster.mongodb.net/dbname?retryWrites=true&w=majority`
+5. Adicione como variável `MONGODB_URI` no projeto Vercel
+
+#### 3. Schema do Banco
+
+O MongoDB não requer schema pré-definido. A coleção `checkins` será criada automaticamente na primeira inserção. A estrutura dos documentos é:
+
+```javascript
+{
+  _id: ObjectId,
+  date: "YYYY-MM-DD",
+  content: "texto do check-in",
+  created_at: ISODate
+}
 ```
 
-#### 3. Deploy do Projeto
+#### 4. Deploy do Projeto
 
 1. Conecte seu repositório GitHub na Vercel
 2. O Next.js será detectado automaticamente
-3. **As variáveis de ambiente do Postgres já estarão configuradas automaticamente!**
+3. **Verifique se a variável `MONGODB_URI` está configurada** (deve estar se usou o Marketplace)
 4. Clique em **Deploy**
 5. Aguarde o deploy completar
 
@@ -104,7 +116,7 @@ meu-checkin-diario/
 │   └── globals.css           # Estilos globais
 ├── lib/
 │   ├── db.js                 # Funções de banco de dados
-│   └── schema.sql            # Schema SQL (referência)
+│   └── mongodb.js            # Cliente MongoDB
 ├── package.json
 ├── next.config.js
 └── README.md
@@ -113,24 +125,28 @@ meu-checkin-diario/
 ## 🔌 API Endpoints
 
 ### GET /api/checkins
+
 Retorna todos os check-ins registrados, ordenados por data de criação (mais recentes primeiro).
 
 **Resposta:**
+
 ```json
 [
   {
-    "id": 1,
+    "id": "507f1f77bcf86cd799439011",
     "date": "2024-01-15",
     "content": "Meu primeiro check-in",
-    "created_at": "2024-01-15T10:30:00Z"
+    "created_at": "2024-01-15T10:30:00.000Z"
   }
 ]
 ```
 
 ### POST /api/checkins
+
 Cria um novo check-in.
 
 **Body:**
+
 ```json
 {
   "date": "2024-01-15",
@@ -139,16 +155,16 @@ Cria um novo check-in.
 ```
 
 **Resposta:**
+
 ```json
 {
-  "id": 1,
+  "id": "507f1f77bcf86cd799439011",
   "date": "2024-01-15",
   "content": "Conteúdo do check-in",
-  "created_at": "2024-01-15T10:30:00Z"
+  "created_at": "2024-01-15T10:30:00.000Z"
 }
 ```
 
 ## 📝 Licença
 
 Este projeto é de código aberto e está disponível sob a licença MIT.
-

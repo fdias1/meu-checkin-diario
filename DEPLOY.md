@@ -19,7 +19,7 @@ git init
 git add .
 
 # Fazer o primeiro commit
-git commit -m "feat(initial): setup Next.js check-in app with Vercel Postgres"
+git commit -m "feat(initial): setup Next.js check-in app with MongoDB"
 
 # Criar repositório no GitHub (via interface web ou CLI)
 # Se usar GitHub CLI:
@@ -35,38 +35,66 @@ gh repo create meu-checkin-diario --public --source=. --remote=origin --push
 #    git push -u origin main
 ```
 
-## 🗄️ Passo 2: Criar Vercel Postgres
+## 🗄️ Passo 2: Criar MongoDB na Vercel
+
+Você tem duas opções para criar o MongoDB:
+
+### Opção A: Via Vercel Marketplace (Recomendado)
+
+1. Acesse o [Vercel Marketplace - MongoDB Atlas](https://vercel.com/marketplace/mongodbatlas)
+2. Clique em **Add Integration**
+3. Selecione o projeto onde deseja adicionar o MongoDB
+4. Escolha uma das opções:
+   - **Create a new MongoDB Atlas cluster**: Cria um novo cluster (recomendado para começar)
+   - **Connect an existing cluster**: Conecta-se a um cluster existente
+5. Se criar novo cluster:
+   - Escolha o plano (Free tier disponível)
+   - Escolha a região
+   - Configure nome do cluster
+6. Complete a integração
+7. **A variável `MONGODB_URI` será criada automaticamente!**
+
+### Opção B: Via Storage (se disponível)
 
 1. Acesse o [Dashboard da Vercel](https://vercel.com/dashboard)
 2. Vá em **Storage** (no menu lateral)
 3. Clique em **Create Database**
-4. Selecione **Postgres**
-5. Configure:
-   - **Name**: `meu-checkin-db` (ou qualquer nome)
-   - **Plan**: Selecione **Hobby (Free)**
-   - **Region**: Escolha a mesma região do seu projeto (recomendado)
-6. Clique em **Create**
-7. Aguarde a criação do banco (pode levar alguns segundos)
+4. Selecione **MongoDB** (se disponível)
+5. Configure conforme necessário
+6. Adicione manualmente a variável `MONGODB_URI` no projeto
 
-**Importante**: As variáveis de ambiente serão criadas automaticamente! Você não precisa configurá-las manualmente.
+### Opção C: MongoDB Atlas Manual
 
-## 🔧 Passo 3: Criar Schema do Banco (Opcional)
+Se você já criou o MongoDB Atlas manualmente:
 
-O schema será criado automaticamente na primeira requisição à API. Mas se quiser criar manualmente:
+1. Acesse [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+2. Configure **Network Access**:
+   - Adicione IP `0.0.0.0/0` (permitir todos) OU
+   - Configure os IPs da Vercel
+3. Crie um usuário de banco de dados
+4. Obtenha a connection string:
+   - Clique em **Connect** → **Connect your application**
+   - Copie a connection string (formato: `mongodb+srv://user:password@cluster.mongodb.net/`)
+5. No projeto Vercel, adicione a variável de ambiente:
+   - Nome: `MONGODB_URI`
+   - Valor: sua connection string completa (adicione o nome do banco: `...mongodb.net/meu-checkin-diario?retryWrites=true&w=majority`)
 
-1. No dashboard da Vercel, vá em **Storage**
-2. Clique no banco de dados criado
-3. Vá na aba **SQL Editor**
-4. Cole e execute o seguinte SQL:
+## 🔧 Passo 3: Configurar Banco de Dados
 
-```sql
-CREATE TABLE IF NOT EXISTS checkins (
-  id SERIAL PRIMARY KEY,
-  date DATE NOT NULL,
-  content TEXT NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+O MongoDB não requer schema pré-definido! A coleção `checkins` será criada automaticamente na primeira inserção.
+
+A estrutura dos documentos será:
+
+```javascript
+{
+  _id: ObjectId,
+  date: "YYYY-MM-DD",
+  content: "texto do check-in",
+  created_at: ISODate
+}
 ```
+
+Os índices serão criados automaticamente na primeira requisição para melhor performance.
 
 ## 🌐 Passo 4: Deploy na Vercel
 
@@ -79,7 +107,9 @@ CREATE TABLE IF NOT EXISTS checkins (
    - **Build Command**: `npm run build` (automático)
    - **Output Directory**: `.next` (automático)
    - **Install Command**: `npm install` (automático)
-5. **Importante**: Na seção **Environment Variables**, você verá que as variáveis do Postgres já estão configuradas automaticamente!
+5. **Importante**: Na seção **Environment Variables**:
+   - Se você usou o Marketplace, a variável `MONGODB_URI` já estará configurada automaticamente!
+   - Se criou manualmente, adicione a variável `MONGODB_URI` com sua connection string
 6. Clique em **Deploy**
 7. Aguarde o build e deploy completar (pode levar 1-2 minutos)
 
@@ -94,20 +124,23 @@ CREATE TABLE IF NOT EXISTS checkins (
 
 ### Erro de conexão com banco de dados
 
-- Verifique se o Vercel Postgres foi criado e está ativo
-- Verifique se as variáveis de ambiente estão configuradas no projeto Vercel
+- Verifique se o MongoDB foi criado e está ativo
+- Verifique se a variável `MONGODB_URI` está configurada no projeto Vercel
+- Verifique se o Network Access no MongoDB Atlas permite conexões da Vercel (ou use 0.0.0.0/0)
 - Verifique os logs do deploy na Vercel
+- Teste a connection string localmente
 
 ### Erro de build
 
 - Verifique se todas as dependências estão no `package.json`
 - Verifique os logs de build na Vercel
 - Execute `npm run build` localmente para testar
+- Certifique-se de que a dependência `mongodb` está instalada
 
-### Tabela não existe
+### Coleção não existe
 
-- O schema será criado automaticamente na primeira requisição
-- Ou execute o SQL manualmente no SQL Editor da Vercel
+- A coleção será criada automaticamente na primeira inserção
+- Não é necessário criar manualmente (MongoDB é schema-less)
 
 ## 📝 Comandos Úteis
 
