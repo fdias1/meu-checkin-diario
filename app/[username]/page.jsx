@@ -6,6 +6,7 @@ import Calendar from "../components/Calendar";
 import CalendarSkeleton from "../components/CalendarSkeleton";
 import StatsSkeleton from "../components/StatsSkeleton";
 import ButtonSkeleton from "../components/ButtonSkeleton";
+import RetroactiveCheckinModal from "../components/RetroactiveCheckinModal";
 import confetti from "canvas-confetti";
 
 export default function UserCheckinPage() {
@@ -17,6 +18,7 @@ export default function UserCheckinPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const currentYear = new Date().getFullYear();
   const totalGoal = 300;
 
@@ -126,6 +128,34 @@ export default function UserCheckinPage() {
     }
   };
 
+  const handleRetroactiveCheckin = async (date) => {
+    const response = await fetch("/api/checkins", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ username, date }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || "Failed to create checkin");
+    }
+
+    const newCheckin = await response.json();
+    
+    // Add the date to checkin dates if not already present
+    if (!checkinDates.includes(date)) {
+      setCheckinDates([...checkinDates, date].sort());
+    }
+    
+    // Trigger confetti
+    triggerConfetti();
+    
+    setSuccess(true);
+    setTimeout(() => setSuccess(false), 3000);
+  };
+
   const checkinCount = checkinDates.length;
   const progress = (checkinCount / totalGoal) * 100;
   const today = new Date().toISOString().split("T")[0];
@@ -199,9 +229,27 @@ export default function UserCheckinPage() {
         {loading ? (
           <CalendarSkeleton />
         ) : (
-          <Calendar checkinDates={checkinDates} currentYear={currentYear} />
+          <>
+            <Calendar checkinDates={checkinDates} currentYear={currentYear} />
+            <div className="retroactive-link-container">
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="retroactive-link"
+                type="button"
+              >
+                Adicionar check-in retroativo
+              </button>
+            </div>
+          </>
         )}
       </div>
+
+      <RetroactiveCheckinModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={handleRetroactiveCheckin}
+        username={username}
+      />
     </div>
   );
 }

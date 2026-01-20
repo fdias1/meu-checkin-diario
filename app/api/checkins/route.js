@@ -59,29 +59,50 @@ export async function GET(request) {
   }
 }
 
-// POST /api/checkins - Create a new checkin for today
+// POST /api/checkins - Create a new checkin for today or a specific date
 export async function POST(request) {
   try {
     await ensureDatabaseInitialized();
 
     const body = await request.json();
-    const { username } = body;
+    const { username, date } = body;
 
     const validation = validateUsername(username);
     if (!validation.valid) {
       return NextResponse.json({ error: validation.error }, { status: 400 });
     }
 
-    // Get today's date in YYYY-MM-DD format
-    const today = new Date().toISOString().split("T")[0];
-
-    // Check if checkin already exists for today and username
-    const exists = await checkinExists(today, validation.username);
-    if (exists) {
-      return NextResponse.json({ error: "Check-in already registered for today" }, { status: 400 });
+    // Use provided date or default to today
+    let checkinDate;
+    if (date) {
+      // Validate date format (YYYY-MM-DD)
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      if (!dateRegex.test(date)) {
+        return NextResponse.json({ error: "Invalid date format. Use YYYY-MM-DD" }, { status: 400 });
+      }
+      
+      // Validate that the date is valid
+      const parsedDate = new Date(date);
+      if (isNaN(parsedDate.getTime())) {
+        return NextResponse.json({ error: "Invalid date" }, { status: 400 });
+      }
+      
+      checkinDate = date;
+    } else {
+      // Get today's date in YYYY-MM-DD format
+      checkinDate = new Date().toISOString().split("T")[0];
     }
 
-    const checkin = await createCheckin(today, validation.username);
+    // Check if checkin already exists for this date and username
+    const exists = await checkinExists(checkinDate, validation.username);
+    if (exists) {
+      const dateLabel = checkinDate === new Date().toISOString().split("T")[0] 
+        ? "today" 
+        : `date ${checkinDate}`;
+      return NextResponse.json({ error: `Check-in already registered for ${dateLabel}` }, { status: 400 });
+    }
+
+    const checkin = await createCheckin(checkinDate, validation.username);
     return NextResponse.json(checkin, { status: 201 });
   } catch (error) {
     console.error("Error in POST /api/checkins:", error);
