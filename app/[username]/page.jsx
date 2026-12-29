@@ -4,16 +4,21 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import confetti from "canvas-confetti";
-import Calendar from "../components/Calendar";
+import ActivitiesTab from "../components/ActivitiesTab";
 import Celebration from "../components/Celebration";
+import CheckinsTab from "../components/CheckinsTab";
 import PageSkeleton from "../components/PageSkeleton";
-import RetroactiveCheckinModal from "../components/RetroactiveCheckinModal";
-import { formatLong, getStreaks, toDateKey } from "@/lib/dates";
+import TabBar from "../components/TabBar";
+import { groupByDate, resolveCheckins } from "@/lib/activities";
 
-const TOTAL_GOAL = 300;
+const ACTIVITIES_HASH = "#atividades";
 const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,30}$/;
 
-const pluralDays = (count) => `${count} ${count === 1 ? "dia" : "dias"}`;
+async function requestJson(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
 
 function triggerConfetti() {
   const options = {
@@ -32,67 +37,81 @@ export default function UserCheckinPage() {
   const username = useParams()?.username;
   const isValid = USERNAME_REGEX.test(username ?? "");
 
-  const [checkinDates, setCheckinDates] = useState([]);
+  const [tab, setTab] = useState("checkins");
+  const [savedCheckins, setSavedCheckins] = useState([]);
+  const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [effectPaused, setEffectPaused] = useState(false);
   const successTimer = useRef(null);
 
-  const fetchCheckins = useCallback(async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     setLoadFailed(false);
     try {
-      const response = await fetch(
-        `/api/checkins?username=${encodeURIComponent(username)}`
-      );
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      setCheckinDates(await response.json());
+      const query = `?username=${encodeURIComponent(username)}`;
+      const [checkins, settings] = await Promise.all([
+        requestJson(`/api/checkins${query}`),
+        requestJson(`/api/settings${query}`),
+      ]);
+      setSavedCheckins(checkins);
+      setSettings(settings);
     } catch (err) {
       setLoadFailed(true);
-      console.error("Error fetching checkins:", err);
+      console.error("Error loading data:", err);
     } finally {
       setLoading(false);
     }
   }, [username]);
 
   useEffect(() => {
-    if (isValid) fetchCheckins();
-  }, [isValid, fetchCheckins]);
+    if (isValid) fetchData();
+  }, [isValid, fetchData]);
+
+  // A aba fica na URL para sobreviver a recarregar a página
+  useEffect(() => {
+    if (window.location.hash === ACTIVITIES_HASH) setTab("atividades");
+  }, []);
+
+  const changeTab = (nextTab) => {
+    setTab(nextTab);
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (nextTab === "atividades" ? ACTIVITIES_HASH : "")
+    );
+    window.scrollTo(0, 0);
+  };
 
   useEffect(() => () => clearTimeout(successTimer.current), []);
 
-  const registerCheckin = async (date) => {
+  const registerCheckin = async (date, activityId) => {
     const response = await fetch("/api/checkins", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, date }),
+      body: JSON.stringify({ username, date, activityId }),
     });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    // 409: já registrado em outra aba ou aparelho; basta refletir aqui
+    if (!response.ok && response.status !== 409) {
+      throw new Error(`HTTP ${response.status}`);
+    }
 
-    setCheckinDates((dates) =>
-      dates.includes(date) ? dates : [...dates, date]
-    );
+    setSavedCheckins((checkins) => [...checkins, { date, activityId }]);
     triggerConfetti();
     setSuccess(true);
     clearTimeout(successTimer.current);
     successTimer.current = setTimeout(() => setSuccess(false), 3000);
   };
 
-  const handleCheckin = async () => {
-    setSubmitting(true);
-    setError(null);
-    try {
-      await registerCheckin(toDateKey(new Date()));
-    } catch (err) {
-      setError("Não foi possível registrar o check-in. Tente novamente.");
-      console.error("Error creating checkin:", err);
-    } finally {
-      setSubmitting(false);
-    }
+  const saveSettings = async (changes) => {
+    setSettings(
+      await requestJson("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, ...changes }),
+      })
+    );
   };
 
   if (!isValid) {
@@ -109,27 +128,35 @@ export default function UserCheckinPage() {
     );
   }
 
+  const isReady = !loading && !loadFailed;
   const today = new Date();
   const currentYear = today.getFullYear();
-  // A meta é anual; as sequências usam todo o histórico para não quebrar na virada.
-  const count = checkinDates.filter((date) =>
-    date.startsWith(`${currentYear}-`)
-  ).length;
-  const isCelebrating = !loading && !loadFailed && count >= TOTAL_GOAL;
-  const remaining = Math.max(TOTAL_GOAL - count, 0);
-  const hasCheckedInToday = checkinDates.includes(toDateKey(today));
-  const streaks = getStreaks(checkinDates, today);
+  const isThisYear = (date) => date.startsWith(`${currentYear}-`);
+
+  const activities = settings?.activities ?? [];
+  const goals = settings?.goals;
+  const checkins = resolveCheckins(savedCheckins, activities);
+  const doneByDate = groupByDate(checkins);
+
+  // As metas são anuais; as sequências usam todo o histórico para não quebrar na virada.
+  const yearCheckins = checkins.filter(({ date }) => isThisYear(date));
+  const dayCount = [...doneByDate.keys()].filter(isThisYear).length;
+  const isGoalMet =
+    isReady &&
+    (tab === "checkins"
+      ? dayCount >= goals.days
+      : yearCheckins.length >= goals.activities);
 
   return (
-    <main className={`page ${isCelebrating ? "is-celebrating" : ""}`}>
-      {isCelebrating && <Celebration paused={effectPaused} />}
+    <main className={`page ${isGoalMet ? "is-celebrating" : ""}`}>
+      {isGoalMet && <Celebration paused={effectPaused} />}
 
       <header className="page-header">
         <Link href="/" className="page-brand">
           Meu Check-in Diário
         </Link>
         <h1>@{username}</h1>
-        {isCelebrating && (
+        {isGoalMet && (
           <button
             className="motion-toggle"
             onClick={() => setEffectPaused((paused) => !paused)}
@@ -150,98 +177,35 @@ export default function UserCheckinPage() {
         <PageSkeleton />
       ) : loadFailed ? (
         <div className="notice" role="alert">
-          <h2>Não foi possível carregar seus check-ins</h2>
+          <h2>Não foi possível carregar seus dados</h2>
           <p>Verifique sua conexão e tente de novo.</p>
-          <button className="button button-primary" onClick={fetchCheckins}>
+          <button className="button button-primary" onClick={fetchData}>
             Tentar de novo
           </button>
         </div>
+      ) : tab === "checkins" ? (
+        <CheckinsTab
+          activities={activities}
+          doneByDate={doneByDate}
+          count={dayCount}
+          goal={goals.days}
+          isGoalMet={isGoalMet}
+          today={today}
+          onCheckin={registerCheckin}
+        />
       ) : (
-        <>
-          <section className="summary" aria-label="Resumo">
-            <div className="summary-progress">
-              {isCelebrating && (
-                <h2 className="summary-goal">Meta batida!</h2>
-              )}
-              <p className="summary-count">
-                <strong>{count}</strong> de {TOTAL_GOAL} em {currentYear}
-              </p>
-              <div
-                className="progress"
-                role="progressbar"
-                aria-label="Progresso da meta"
-                aria-valuemin={0}
-                aria-valuemax={TOTAL_GOAL}
-                aria-valuenow={Math.min(count, TOTAL_GOAL)}
-              >
-                <div
-                  className="progress-bar"
-                  style={{ width: `${Math.min((count / TOTAL_GOAL) * 100, 100)}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="summary-today">
-              <p className="summary-date">{formatLong(today)}</p>
-              <button
-                className="button button-checkin"
-                onClick={handleCheckin}
-                disabled={submitting || hasCheckedInToday}
-              >
-                {submitting
-                  ? "Registrando..."
-                  : hasCheckedInToday
-                  ? "✓ Feito hoje"
-                  : "Fazer check-in"}
-              </button>
-              {error && (
-                <p className="summary-error" role="alert">
-                  {error}
-                </p>
-              )}
-            </div>
-          </section>
-
-          <dl className="streaks">
-            <div>
-              <dt>Sequência atual</dt>
-              <dd>{pluralDays(streaks.current)}</dd>
-            </div>
-            <div>
-              <dt>Recorde</dt>
-              <dd>{pluralDays(streaks.best)}</dd>
-            </div>
-            <div>
-              <dt>Para a meta</dt>
-              <dd>{remaining > 0 ? `faltam ${remaining}` : "concluída"}</dd>
-            </div>
-          </dl>
-
-          <section className="year" aria-labelledby="year-title">
-            <div className="year-header">
-              <h2 id="year-title">{currentYear}</h2>
-              <button
-                className="button button-secondary"
-                onClick={() => setIsModalOpen(true)}
-              >
-                Adicionar dia esquecido
-              </button>
-            </div>
-            <Calendar
-              checkinDates={checkinDates}
-              currentYear={currentYear}
-            />
-          </section>
-        </>
-      )}
-
-      {isModalOpen && (
-        <RetroactiveCheckinModal
-          checkinDates={checkinDates}
-          onClose={() => setIsModalOpen(false)}
-          onSubmit={registerCheckin}
+        <ActivitiesTab
+          activities={activities}
+          goals={goals}
+          checkins={yearCheckins}
+          isGoalMet={isGoalMet}
+          year={currentYear}
+          onSaveActivities={(activities) => saveSettings({ activities })}
+          onSaveGoals={(goals) => saveSettings({ goals })}
         />
       )}
+
+      <TabBar active={tab} onChange={changeTab} />
 
       <div className="toast-region" role="status">
         {success && <div className="toast">Check-in registrado</div>}

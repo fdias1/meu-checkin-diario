@@ -134,7 +134,8 @@ h2 {
 .page {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 2.5rem 1.5rem 4rem;
+  /* Embaixo, espaço para a barra de abas flutuante */
+  padding: 2.5rem 1.5rem 8rem;
 }
 
 .page-header {
@@ -208,10 +209,224 @@ h2 {
   text-transform: uppercase;
 }
 
-.summary-error {
+.summary-done {
+  margin-bottom: 0.75rem;
+  color: var(--lime);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Todas as atividades em uma barra só */
+.summary-activities {
+  display: block;
+}
+
+.summary-hint {
   margin-top: 0.75rem;
-  color: #ffc9c4;
+  color: #cfe0d4;
   font-size: 0.9rem;
+}
+
+.storage {
+  position: relative;
+  margin-top: 1rem;
+}
+
+.storage-bar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 44px;
+  border-radius: var(--radius-control);
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+/* Mínimo para tocar; com muitas atividades, divide a largura disponível */
+.storage-segment {
+  flex: 0 0 0;
+  min-width: min(24px, calc(100% / var(--segments) - 2px));
+  border: 0;
+  cursor: pointer;
+  transition: flex-grow 0.5s ease, opacity 0.15s ease;
+}
+
+.storage-segment:hover {
+  opacity: 0.85;
+}
+
+.storage-segment[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
+.storage-segment:focus-visible {
+  outline-offset: -3px;
+}
+
+.storage-free {
+  flex: 0 0 0;
+}
+
+.storage-segment.is-none,
+.dot.is-none {
+  background: repeating-linear-gradient(
+    -45deg,
+    #b9c6bd 0 4px,
+    #93a398 4px 8px
+  );
+}
+
+.balloon {
+  --half: 100px;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: clamp(var(--half), var(--x), 100% - var(--half));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--half) * 2);
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.9rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transform: translateX(-50%);
+  animation: balloon-in 0.15s ease-out;
+}
+
+.balloon-arrow {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: var(--x);
+  z-index: 11;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  transform: translateX(-50%) rotate(45deg);
+  animation: balloon-in 0.15s ease-out;
+}
+
+@keyframes balloon-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Metas por atividade */
+.summary-activities ~ .card {
+  margin-top: 1.25rem;
+}
+
+.dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.goals {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+  list-style: none;
+}
+
+.card h2 + .hint {
+  margin-top: 0.5rem;
+}
+
+.goal-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+}
+
+.goal-name {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.goal-count {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-count strong {
+  color: var(--ink);
+}
+
+.goal-track {
+  height: 16px;
+  border-radius: 8px;
+  background: var(--empty);
+  overflow: hidden;
+}
+
+.goal-track.is-empty {
+  border: 1px dashed #9fb0a4;
+  background: none;
+}
+
+.goal-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: width 0.5s ease;
+}
+
+.goal-badge {
+  flex: none;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--forest);
+  font-size: 0.8rem;
+  font-weight: 600;
+  animation: badge-in 0.4s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* Meta batida: um brilho percorre a barra */
+.goal.is-met .goal-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.6) 50%,
+    transparent 60%
+  );
+  transform: translateX(-100%);
+  animation: goal-shine 3.5s ease-in-out infinite;
+}
+
+@keyframes goal-shine {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding-top: 2rem;
 }
 
 /* Meta batida: a página vira um céu noturno e o resumo se funde a ele */
@@ -251,6 +466,8 @@ h2 {
 .is-celebrating .summary-goal,
 .is-celebrating .summary-count,
 .is-celebrating .summary-date,
+.is-celebrating .summary-done,
+.is-celebrating .summary-hint,
 .is-celebrating .streaks {
   text-shadow: 0 0 3px #0c2418, 0 0 6px #0c2418, 0 0 10px #0c2418,
     0 0 14px #0c2418;
@@ -327,12 +544,18 @@ h2 {
   letter-spacing: -0.01em;
 }
 
-/* Calendário do ano */
-.year {
+/* Quadro branco: calendário, metas e configurações */
+.card {
   padding: 1.5rem 2rem 2rem;
   border-radius: var(--radius);
   background: var(--surface);
 }
+
+.card h2 {
+  font-size: 1.5rem;
+}
+
+/* Calendário do ano */
 
 .year-header {
   display: flex;
@@ -341,10 +564,6 @@ h2 {
   justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 1.25rem;
-}
-
-.year-header h2 {
-  font-size: 1.5rem;
 }
 
 .calendar {
@@ -554,10 +773,310 @@ h2 {
   margin-top: 1.25rem;
 }
 
+.sentence {
+  display: inline-block;
+}
+
+.sentence::first-letter {
+  text-transform: uppercase;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+.field {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border: 1px solid #84968a;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.field::placeholder {
+  color: #6d7d73;
+}
+
+/* Escolha da atividade no check-in */
+.activity-picker {
+  margin-top: 1.25rem;
+}
+
+.activity-picker legend,
+.activity-form > label {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.activity-options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.activity-options + .hint {
+  margin-top: 0.5rem;
+}
+
+.activity-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.activity-option:hover {
+  border-color: var(--green);
+}
+
+/* O input cobre a área toda, invisível: mantém teclado e leitores de tela */
+.activity-option input,
+.swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.activity-option:has(:checked) {
+  border-color: var(--green-dark);
+  background: #e6f4ea;
+  box-shadow: inset 0 0 0 1px var(--green-dark);
+}
+
+.activity-option:has(:disabled) {
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.activity-option:has(:focus-visible) {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+.activity-option-name,
+.activity-list-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.activity-option-done {
+  color: var(--green-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Cadastro de atividades */
+.activity-form {
+  margin-top: 1.25rem;
+}
+
+.activity-form > label {
+  display: block;
+}
+
+.activity-form-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.activity-form-row .field {
+  flex: 1;
+}
+
+.palette {
+  --gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--gap);
+  margin-top: 1rem;
+}
+
+.swatch {
+  position: relative;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+
+/* A área de toque avança até a metade do espaço entre as cores */
+.swatch input {
+  inset: calc(var(--gap) / -2);
+  width: calc(100% + var(--gap));
+  height: calc(100% + var(--gap));
+}
+
+.swatch span {
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.swatch :checked + span {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink);
+}
+
+.swatch :focus-visible + span {
+  outline: 3px solid var(--green);
+  outline-offset: 6px;
+}
+
+.activity-list {
+  margin-top: 1rem;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.activity-list li {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  border-bottom: 1px solid var(--line);
+}
+
+.activity-list .dot {
+  margin-right: 0.7rem;
+}
+
+.activity-list label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding: 0.3rem 0;
+}
+
+.activity-list .field {
+  width: 80px;
+  text-align: center;
+}
+
+.activity-list + .hint {
+  margin-top: 0.75rem;
+}
+
+.activity-list-empty {
+  margin-top: 1rem;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--future);
+}
+
+.icon-button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Metas */
+.goal-totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.goal-totals label {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--forest);
+  color: #cfe0d4;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.goal-totals .field {
+  width: 100%;
+  padding: 0;
+  border-color: rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #fff;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.goal-totals :focus-visible {
+  outline-color: var(--lime);
+}
+
+.goal-form h3 {
+  font-size: 1rem;
+}
+
+/* Abas flutuantes */
+.tab-bar {
+  position: fixed;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: min(320px, calc(100vw - 2rem));
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px rgba(18, 58, 38, 0.08),
+    0 10px 30px rgba(18, 58, 38, 0.28);
+  transform: translateX(-50%);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-current="page"] {
+  background: var(--forest);
+  color: var(--lime);
+}
+
 /* Aviso de sucesso */
 .toast-region {
   position: fixed;
-  bottom: 1.5rem;
+  bottom: 6.5rem;
   left: 1rem;
   right: 1rem;
   z-index: 1000;
@@ -679,7 +1198,7 @@ h2 {
 
 @media (max-width: 760px) {
   .page {
-    padding: 1.5rem 1rem 3rem;
+    padding: 1.5rem 1rem 7.5rem;
   }
 
   .summary {
@@ -702,7 +1221,7 @@ h2 {
     font-size: 1.1rem;
   }
 
-  .year {
+  .card {
     padding: 1.25rem;
   }
 
