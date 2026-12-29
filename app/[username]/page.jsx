@@ -2,15 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import confetti from "canvas-confetti";
 import Calendar from "../components/Calendar";
+import Celebration from "../components/Celebration";
 import PageSkeleton from "../components/PageSkeleton";
 import RetroactiveCheckinModal from "../components/RetroactiveCheckinModal";
 import { formatLong, getStreaks, toDateKey } from "@/lib/dates";
 
 const TOTAL_GOAL = 300;
 const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,30}$/;
+
+const isDev = process.env.NODE_ENV === "development";
 
 const pluralDays = (count) => `${count} ${count === 1 ? "dia" : "dias"}`;
 
@@ -29,6 +32,8 @@ function triggerConfetti() {
 
 export default function UserCheckinPage() {
   const username = useParams()?.username;
+  // Só em desenvolvimento: /usuario?meta=batida simula a meta concluída.
+  const simulateGoal = useSearchParams().get("meta") === "batida" && isDev;
   const isValid = USERNAME_REGEX.test(username ?? "");
 
   const [checkinDates, setCheckinDates] = useState([]);
@@ -38,6 +43,7 @@ export default function UserCheckinPage() {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [effectPaused, setEffectPaused] = useState(false);
   const successTimer = useRef(null);
 
   const fetchCheckins = useCallback(async () => {
@@ -110,20 +116,39 @@ export default function UserCheckinPage() {
   const today = new Date();
   const currentYear = today.getFullYear();
   // A meta é anual; as sequências usam todo o histórico para não quebrar na virada.
-  const count = checkinDates.filter((date) =>
+  const yearCount = checkinDates.filter((date) =>
     date.startsWith(`${currentYear}-`)
   ).length;
+  const count = simulateGoal ? Math.max(yearCount, TOTAL_GOAL) : yearCount;
+  const isCelebrating = !loading && !loadFailed && count >= TOTAL_GOAL;
   const remaining = Math.max(TOTAL_GOAL - count, 0);
   const hasCheckedInToday = checkinDates.includes(toDateKey(today));
   const streaks = getStreaks(checkinDates, today);
 
   return (
-    <main className="page">
+    <main className={`page ${isCelebrating ? "is-celebrating" : ""}`}>
+      {isCelebrating && <Celebration paused={effectPaused} />}
+
       <header className="page-header">
         <Link href="/" className="page-brand">
           Meu Check-in Diário
         </Link>
         <h1>@{username}</h1>
+        {isCelebrating && (
+          <button
+            className="motion-toggle"
+            onClick={() => setEffectPaused((paused) => !paused)}
+            aria-label={effectPaused ? "Retomar animação" : "Pausar animação"}
+            title={effectPaused ? "Retomar animação" : "Pausar animação"}
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path
+                d={effectPaused ? "M4 2.5v11l9-5.5z" : "M4 3h3v10H4zM9 3h3v10H9z"}
+                fill="currentColor"
+              />
+            </svg>
+          </button>
+        )}
       </header>
 
       {loading ? (
@@ -140,6 +165,9 @@ export default function UserCheckinPage() {
         <>
           <section className="summary" aria-label="Resumo">
             <div className="summary-progress">
+              {isCelebrating && (
+                <h2 className="summary-goal">Meta batida!</h2>
+              )}
               <p className="summary-count">
                 <strong>{count}</strong> de {TOTAL_GOAL} em {currentYear}
               </p>

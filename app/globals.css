@@ -138,6 +138,7 @@ h2 {
 }
 
 .page-header {
+  position: relative;
   margin-bottom: 1.5rem;
 }
 
@@ -211,6 +212,100 @@ h2 {
   margin-top: 0.75rem;
   color: #ffc9c4;
   font-size: 0.9rem;
+}
+
+/* Meta batida: a página vira um céu noturno e o resumo se funde a ele */
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #0c2418;
+}
+
+.celebration canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.is-celebrating .page-header,
+.is-celebrating .streaks {
+  color: #fff;
+}
+
+.is-celebrating .page-brand,
+.is-celebrating .streaks dt {
+  color: #cfe0d4;
+}
+
+.is-celebrating .page-brand:hover {
+  color: #fff;
+}
+
+.is-celebrating .page-header :focus-visible {
+  outline-color: #fff;
+}
+
+/* Halo escuro: mantém o texto legível quando algo passa atrás */
+.is-celebrating .page-header,
+.is-celebrating .summary-goal,
+.is-celebrating .summary-count,
+.is-celebrating .summary-date,
+.is-celebrating .streaks {
+  text-shadow: 0 0 3px #0c2418, 0 0 6px #0c2418, 0 0 10px #0c2418,
+    0 0 14px #0c2418;
+}
+
+.is-celebrating .summary {
+  padding-left: 0;
+  padding-right: 0;
+  background: none;
+}
+
+.is-celebrating .streaks {
+  padding: 0;
+}
+
+.is-celebrating .button-checkin:disabled {
+  background: #0c2418;
+}
+
+.is-celebrating .toast {
+  background: var(--lime);
+  color: var(--forest);
+}
+
+.summary-goal {
+  margin-bottom: 0.5rem;
+  color: var(--lime);
+  font-size: clamp(2.25rem, 7vw, 3.75rem);
+  letter-spacing: -0.035em;
+}
+
+.motion-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  /* Área de toque de 44px, círculo visível de 36px */
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: #1d3b2b content-box;
+  color: #cfe0d4;
+  cursor: pointer;
+}
+
+.motion-toggle:hover {
+  background-color: #2b513d;
+  color: #fff;
+}
+
+.is-celebrating .page-header {
+  padding-right: 56px;
 }
 
 /* Sequências */
@@ -623,6 +718,11 @@ h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Sem animação, não há o que pausar */
+  .motion-toggle {
+    display: none;
+  }
+
   *,
   *::before,
   *::after {
