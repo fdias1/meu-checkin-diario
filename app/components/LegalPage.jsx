@@ -11,20 +11,14 @@ const NAMES = {
   ja: "日本語",
 };
 
-// O português fica no endereço sem idioma, que já está nas lojas
-const href = (path, lang) => (lang === "pt" ? path : `${path}/${lang}`);
-
-export const legalParams = () =>
-  Object.keys(LEGAL)
-    .filter((lang) => lang !== "pt")
-    .map((lang) => ({ lang }));
+export const legalParams = () => Object.keys(LEGAL).map((lang) => ({ lang }));
 
 export const legalMetadata = (page, lang) => ({
   title: `${LEGAL[lang][page].title} | ${LEGAL[lang].appName}`,
 });
 
-// page: "privacy" ou "terms"; path: endereço da página em português
-export default function LegalPage({ page, path, lang }) {
+// page: "privacy" ou "terms", que é também o endereço
+export default function LegalPage({ page, lang }) {
   const { locale, appName, updated } = LEGAL[lang];
   const { title, sections } = LEGAL[lang][page];
   return (
@@ -37,7 +31,7 @@ export default function LegalPage({ page, path, lang }) {
         {Object.keys(LEGAL).map((code) => (
           <Link
             key={code}
-            href={href(path, code)}
+            href={`/${page}/${code}`}
             lang={LEGAL[code].locale}
             hrefLang={LEGAL[code].locale}
             aria-current={code === lang ? "page" : undefined}

@@ -6,5 +6,5 @@ export const dynamicParams = false;
 export const generateMetadata = ({ params }) => legalMetadata("privacy", params.lang);
 
 export default function PrivacyPage({ params }) {
-  return <LegalPage page="privacy" path="/privacidade" lang={params.lang} />;
+  return <LegalPage page="privacy" lang={params.lang} />;
 }
