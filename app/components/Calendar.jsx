@@ -1,116 +1,80 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { MONTHS, addDays, toDateKey } from "@/lib/dates";
+
+const DAY_NAMES = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
 export default function Calendar({ checkinDates, currentYear }) {
-  const checkinDatesSet = new Set(checkinDates);
+  const scrollRef = useRef(null);
+  const done = new Set(checkinDates);
+  const todayKey = toDateKey(new Date());
 
-  // Get first and last day of the year
-  const firstDayOfYear = new Date(currentYear, 0, 1);
-  const lastDayOfYear = new Date(currentYear, 11, 31);
+  // Em telas estreitas o ano não cabe: começa mostrando a semana atual.
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    const today = scroller?.querySelector(".is-today");
+    if (!today) return;
+    scroller.scrollLeft =
+      today.offsetLeft - scroller.clientWidth + today.offsetWidth * 4;
+  }, []);
 
-  // Get the day of week for Jan 1st (0 = Sunday, 6 = Saturday)
-  const firstDayOfWeek = firstDayOfYear.getDay();
-
-  // Calculate which week of the year Jan 1st belongs to
-  // We need to find the Sunday that starts the week containing Jan 1st
-  const startDate = new Date(firstDayOfYear);
-  startDate.setDate(startDate.getDate() - firstDayOfWeek);
-
-  // Calculate how many weeks we need to cover the entire year
-  // Find the last Saturday that contains days from the current year
-  const lastDayOfWeek = lastDayOfYear.getDay();
-  const endDate = new Date(lastDayOfYear);
-  endDate.setDate(lastDayOfYear.getDate() + (6 - lastDayOfWeek)); // Go to Saturday of that week
-  
-  // Calculate total weeks needed
-  // Count how many weeks from startDate to endDate (inclusive)
-  const numWeeks = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24 * 7)) + 1;
-
-  // Create grid: 7 rows (days of week) × numWeeks columns (weeks)
-  const rows = [];
-  const dayNames = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-
-  // For each day of the week (row)
-  for (let dayOfWeek = 0; dayOfWeek < 7; dayOfWeek++) {
-    const row = [];
-    
-    // For each week of the year (column)
-    for (let week = 0; week < numWeeks; week++) {
-      // Calculate the date for this cell
-      const cellDate = new Date(startDate);
-      cellDate.setDate(startDate.getDate() + week * 7 + dayOfWeek);
-      
-      // Check if this date is within the current year
-      // Remove days from previous year and next year
-      // Compare dates to ensure we only show days within the current year
-      const isWithinYear = 
-        cellDate >= firstDayOfYear &&
-        cellDate <= lastDayOfYear;
-      
-      if (!isWithinYear) {
-        // Cell is absent (outside current year - previous or next year) - don't render
-        row.push(null);
-      } else {
-        // Cell is within year - check if has check-in
-        const dateStr = cellDate.toISOString().split("T")[0];
-        const hasCheckin = checkinDatesSet.has(dateStr);
-        const isToday = dateStr === new Date().toISOString().split("T")[0];
-        
-        row.push({
-          date: cellDate,
-          dateStr: dateStr,
-          hasCheckin: hasCheckin,
-          isToday: isToday,
-        });
-      }
-    }
-    
-    rows.push({
-      dayName: dayNames[dayOfWeek],
-      cells: row,
-    });
+  // O grid flui por coluna (semana), de domingo a sábado.
+  const firstDay = new Date(currentYear, 0, 1);
+  const offset = firstDay.getDay();
+  const days = [];
+  for (let d = firstDay; d.getFullYear() === currentYear; d = addDays(d, 1)) {
+    days.push(d);
   }
+  const weeks = Math.ceil((offset + days.length) / 7);
 
   return (
-    <div className="calendar-container">
-      <div className="calendar-grid">
-        {/* Day labels column */}
-        <div className="calendar-day-labels">
-          {rows.map((row, index) => (
-            <div key={index} className="day-label">
-              {row.dayName}
-            </div>
-          ))}
-        </div>
+    <div className="calendar">
+      <div className="calendar-days" aria-hidden="true">
+        {DAY_NAMES.map((name) => (
+          <span key={name}>{name}</span>
+        ))}
+      </div>
 
-        {/* Weeks grid */}
-        <div className="calendar-weeks">
-          {rows.map((row, rowIndex) => (
-            <div key={rowIndex} className="calendar-row">
-              {row.cells.map((cell, colIndex) => {
-                if (cell === null) {
-                  // Absent cell - render empty space to maintain grid layout
-                  return (
-                    <div
-                      key={`${rowIndex}-${colIndex}`}
-                      className="calendar-cell absent"
-                    />
-                  );
-                }
+      <div
+        className="calendar-scroll"
+        ref={scrollRef}
+        tabIndex={0}
+        role="group"
+        aria-label={`Check-ins de ${currentYear}`}
+      >
+        <div className="calendar-grid" style={{ "--weeks": weeks }}>
+          {days.map((day, index) => {
+            const column = Math.floor((index + offset) / 7) + 1;
+            const key = toDateKey(day);
+            const checked = done.has(key);
+            const state = checked
+              ? "is-done"
+              : key > todayKey
+              ? "is-future"
+              : "is-missed";
+            const label = `${day.getDate()} de ${MONTHS[day.getMonth()]}`;
 
-                const cellClass = cell.hasCheckin
-                  ? "calendar-cell active"
-                  : "calendar-cell inactive";
-
-                return (
-                  <div
-                    key={`${rowIndex}-${colIndex}`}
-                    className={`${cellClass} ${cell.isToday ? "today" : ""}`}
-                    title={`${cell.dateStr}${cell.hasCheckin ? " - Check-in realizado" : " - Sem check-in"}`}
-                  />
-                );
-              })}
-            </div>
-          ))}
+            return [
+              day.getDate() === 1 && (
+                <span
+                  key={`month-${key}`}
+                  className="calendar-month"
+                  style={{ gridColumn: `${column} / span 4` }}
+                >
+                  {MONTHS[day.getMonth()].slice(0, 3)}
+                </span>
+              ),
+              <div
+                key={key}
+                className={`calendar-cell ${state} ${
+                  key === todayKey ? "is-today" : ""
+                }`}
+                style={{ gridColumn: column, gridRow: day.getDay() + 2 }}
+                title={checked ? `${label}: check-in feito` : label}
+              />,
+            ];
+          })}
         </div>
       </div>
     </div>

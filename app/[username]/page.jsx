@@ -1,256 +1,228 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import Calendar from "../components/Calendar";
-import CalendarSkeleton from "../components/CalendarSkeleton";
-import StatsSkeleton from "../components/StatsSkeleton";
-import ButtonSkeleton from "../components/ButtonSkeleton";
-import RetroactiveCheckinModal from "../components/RetroactiveCheckinModal";
 import confetti from "canvas-confetti";
+import Calendar from "../components/Calendar";
+import PageSkeleton from "../components/PageSkeleton";
+import RetroactiveCheckinModal from "../components/RetroactiveCheckinModal";
+import { formatLong, getStreaks, toDateKey } from "@/lib/dates";
+
+const TOTAL_GOAL = 300;
+const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,30}$/;
+
+const pluralDays = (count) => `${count} ${count === 1 ? "dia" : "dias"}`;
+
+function triggerConfetti() {
+  const options = {
+    particleCount: 80,
+    spread: 70,
+    startVelocity: 45,
+    colors: ["#1f8a4c", "#c4f07a", "#123a26", "#ffffff"],
+    zIndex: 3000,
+    disableForReducedMotion: true,
+  };
+  confetti({ ...options, angle: 60, origin: { x: 0, y: 0.7 } });
+  confetti({ ...options, angle: 120, origin: { x: 1, y: 0.7 } });
+}
 
 export default function UserCheckinPage() {
-  const params = useParams();
-  const username = params?.username;
-  
+  const username = useParams()?.username;
+  const isValid = USERNAME_REGEX.test(username ?? "");
+
   const [checkinDates, setCheckinDates] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const currentYear = new Date().getFullYear();
-  const totalGoal = 300;
+  const successTimer = useRef(null);
 
-  // Validate username format
-  const isValidUsername = (username) => {
-    if (!username || username.length < 3 || username.length > 30) {
-      return false;
-    }
-    const usernameRegex = /^[a-zA-Z0-9_-]+$/;
-    return usernameRegex.test(username);
-  };
-
-  // Fetch checkins on component mount or when username changes
-  useEffect(() => {
-    if (username && isValidUsername(username)) {
-      fetchCheckins();
-    } else {
-      setError("Username inválido. Use apenas letras, números, hífens e underscores (3-30 caracteres).");
-      setLoading(false);
-    }
-  }, [username]);
-
-  const fetchCheckins = async () => {
+  const fetchCheckins = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
     try {
-      setLoading(true);
-      const response = await fetch(`/api/checkins?username=${encodeURIComponent(username)}`);
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to fetch checkins");
-      }
-      const data = await response.json();
-      setCheckinDates(data);
-      setError(null);
+      const response = await fetch(
+        `/api/checkins?username=${encodeURIComponent(username)}`
+      );
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setCheckinDates(await response.json());
     } catch (err) {
-      setError(err.message || "Erro ao carregar check-ins. Tente novamente.");
+      setLoadFailed(true);
       console.error("Error fetching checkins:", err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [username]);
 
-  const triggerConfetti = () => {
-    const duration = 3000;
-    const animationEnd = Date.now() + duration;
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+  useEffect(() => {
+    if (isValid) fetchCheckins();
+  }, [isValid, fetchCheckins]);
 
-    function randomInRange(min, max) {
-      return Math.random() * (max - min) + min;
-    }
+  useEffect(() => () => clearTimeout(successTimer.current), []);
 
-    const interval = setInterval(function () {
-      const timeLeft = animationEnd - Date.now();
+  const registerCheckin = async (date) => {
+    const response = await fetch("/api/checkins", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, date }),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-      if (timeLeft <= 0) {
-        return clearInterval(interval);
-      }
-
-      const particleCount = 50 * (timeLeft / duration);
-      confetti({
-        ...defaults,
-        particleCount,
-        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
-      });
-      confetti({
-        ...defaults,
-        particleCount,
-        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
-      });
-    }, 250);
+    setCheckinDates((dates) =>
+      dates.includes(date) ? dates : [...dates, date]
+    );
+    triggerConfetti();
+    setSuccess(true);
+    clearTimeout(successTimer.current);
+    successTimer.current = setTimeout(() => setSuccess(false), 3000);
   };
 
   const handleCheckin = async () => {
     setSubmitting(true);
     setError(null);
-    setSuccess(false);
-
     try {
-      const response = await fetch("/api/checkins", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to create checkin");
-      }
-
-      const newCheckin = await response.json();
-      const today = new Date().toISOString().split("T")[0];
-      
-      // Add today to checkin dates
-      setCheckinDates([...checkinDates, today]);
-      
-      // Trigger confetti
-      triggerConfetti();
-      
-      setSuccess(true);
-      setTimeout(() => setSuccess(false), 3000);
+      await registerCheckin(toDateKey(new Date()));
     } catch (err) {
-      setError(err.message || "Erro ao registrar check-in. Tente novamente.");
+      setError("Não foi possível registrar o check-in. Tente novamente.");
       console.error("Error creating checkin:", err);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleRetroactiveCheckin = async (date) => {
-    const response = await fetch("/api/checkins", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ username, date }),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || "Failed to create checkin");
-    }
-
-    const newCheckin = await response.json();
-    
-    // Add the date to checkin dates if not already present
-    if (!checkinDates.includes(date)) {
-      setCheckinDates([...checkinDates, date].sort());
-    }
-    
-    // Trigger confetti
-    triggerConfetti();
-    
-    setSuccess(true);
-    setTimeout(() => setSuccess(false), 3000);
-  };
-
-  const checkinCount = checkinDates.length;
-  const progress = (checkinCount / totalGoal) * 100;
-  const today = new Date().toISOString().split("T")[0];
-  const hasCheckedInToday = checkinDates.includes(today);
-
-  if (!username || !isValidUsername(username)) {
+  if (!isValid) {
     return (
-      <div className="container">
-        <h1>📝 Meu Check-in Diário</h1>
-        <div className="error-message">
-          Username inválido. Use apenas letras, números, hífens e underscores (3-30 caracteres).
+      <main className="page">
+        <div className="notice">
+          <h1>Username inválido</h1>
+          <p>Use de 3 a 30 letras, números, hífens ou underscores.</p>
+          <Link href="/" className="button button-primary">
+            Escolher outro username
+          </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  // A meta é anual; as sequências usam todo o histórico para não quebrar na virada.
+  const count = checkinDates.filter((date) =>
+    date.startsWith(`${currentYear}-`)
+  ).length;
+  const remaining = Math.max(TOTAL_GOAL - count, 0);
+  const hasCheckedInToday = checkinDates.includes(toDateKey(today));
+  const streaks = getStreaks(checkinDates, today);
+
   return (
-    <div className="container">
-      <h1>📝 Meu Check-in Diário - @{username}</h1>
+    <main className="page">
+      <header className="page-header">
+        <Link href="/" className="page-brand">
+          Meu Check-in Diário
+        </Link>
+        <h1>@{username}</h1>
+      </header>
 
       {loading ? (
-        <StatsSkeleton />
-      ) : (
-        <div className="stats-section">
-          <div className="stats-card">
-            <div className="stats-number">{checkinCount}</div>
-            <div className="stats-label">de {totalGoal} check-ins</div>
-          </div>
-          <div className="progress-bar-container">
-            <div
-              className="progress-bar"
-              style={{ width: `${Math.min(progress, 100)}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      {loading ? (
-        <ButtonSkeleton />
-      ) : (
-        <div className="checkin-section">
-          <button
-            onClick={handleCheckin}
-            disabled={submitting || hasCheckedInToday}
-            className={`checkin-button ${hasCheckedInToday ? "disabled" : ""} ${
-              success ? "success" : ""
-            }`}
-          >
-            {submitting
-              ? "Registrando..."
-              : hasCheckedInToday
-              ? "✓ Check-in já feito hoje!"
-              : "Fazer Check-in Hoje"}
+        <PageSkeleton />
+      ) : loadFailed ? (
+        <div className="notice" role="alert">
+          <h2>Não foi possível carregar seus check-ins</h2>
+          <p>Verifique sua conexão e tente de novo.</p>
+          <button className="button button-primary" onClick={fetchCheckins}>
+            Tentar de novo
           </button>
-
-          {error && (
-            <div className="toast toast-error">
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className="toast toast-success">
-              🎉 Check-in registrado com sucesso!
-            </div>
-          )}
         </div>
-      )}
-
-      <div className="calendar-section">
-        <h2>Calendário {currentYear}</h2>
-        {loading ? (
-          <CalendarSkeleton />
-        ) : (
-          <>
-            <Calendar checkinDates={checkinDates} currentYear={currentYear} />
-            <div className="retroactive-link-container">
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="retroactive-link"
-                type="button"
+      ) : (
+        <>
+          <section className="summary" aria-label="Resumo">
+            <div className="summary-progress">
+              <p className="summary-count">
+                <strong>{count}</strong> de {TOTAL_GOAL} em {currentYear}
+              </p>
+              <div
+                className="progress"
+                role="progressbar"
+                aria-label="Progresso da meta"
+                aria-valuemin={0}
+                aria-valuemax={TOTAL_GOAL}
+                aria-valuenow={Math.min(count, TOTAL_GOAL)}
               >
-                Adicionar check-in retroativo
+                <div
+                  className="progress-bar"
+                  style={{ width: `${Math.min((count / TOTAL_GOAL) * 100, 100)}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="summary-today">
+              <p className="summary-date">{formatLong(today)}</p>
+              <button
+                className="button button-checkin"
+                onClick={handleCheckin}
+                disabled={submitting || hasCheckedInToday}
+              >
+                {submitting
+                  ? "Registrando..."
+                  : hasCheckedInToday
+                  ? "✓ Feito hoje"
+                  : "Fazer check-in"}
+              </button>
+              {error && (
+                <p className="summary-error" role="alert">
+                  {error}
+                </p>
+              )}
+            </div>
+          </section>
+
+          <dl className="streaks">
+            <div>
+              <dt>Sequência atual</dt>
+              <dd>{pluralDays(streaks.current)}</dd>
+            </div>
+            <div>
+              <dt>Recorde</dt>
+              <dd>{pluralDays(streaks.best)}</dd>
+            </div>
+            <div>
+              <dt>Para a meta</dt>
+              <dd>{remaining > 0 ? `faltam ${remaining}` : "concluída"}</dd>
+            </div>
+          </dl>
+
+          <section className="year" aria-labelledby="year-title">
+            <div className="year-header">
+              <h2 id="year-title">{currentYear}</h2>
+              <button
+                className="button button-secondary"
+                onClick={() => setIsModalOpen(true)}
+              >
+                Adicionar dia esquecido
               </button>
             </div>
-          </>
-        )}
-      </div>
+            <Calendar
+              checkinDates={checkinDates}
+              currentYear={currentYear}
+            />
+          </section>
+        </>
+      )}
 
-      <RetroactiveCheckinModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleRetroactiveCheckin}
-        username={username}
-      />
-    </div>
+      {isModalOpen && (
+        <RetroactiveCheckinModal
+          checkinDates={checkinDates}
+          onClose={() => setIsModalOpen(false)}
+          onSubmit={registerCheckin}
+        />
+      )}
+
+      <div className="toast-region" role="status">
+        {success && <div className="toast">Check-in registrado</div>}
+      </div>
+    </main>
   );
 }
-
