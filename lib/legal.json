@@ -52,6 +52,10 @@
           "O PRO é opcional e libera recursos extras com um único pagamento, sem assinatura. O preço aparece antes da compra. Quem comprou pode restaurar o PRO em outros aparelhos com a mesma conta da loja, mas a compra feita na App Store não vale no Google Play, nem o contrário. Pedidos de reembolso são feitos à loja."
         ],
         [
+          "Códigos de cortesia",
+          "Um código de cortesia libera o PRO por tempo limitado, contado a partir do resgate. No fim do prazo, o PRO é desligado sem cobrança nem renovação, e seus registros, atividades e metas são mantidos. O código é resgatado na loja do seu aparelho e segue as regras dela."
+        ],
+        [
           "Uso permitido",
           "Você pode usar o app para fins pessoais. Não é permitido copiar, revender ou distribuir versões modificadas dele sem autorização."
         ],
@@ -121,6 +125,10 @@
         [
           "PRO purchase",
           "PRO is optional and unlocks extra features with a single payment, no subscription. The price is shown before you buy. If you bought PRO, you can restore it on other devices with the same store account, but a purchase made on the App Store isn’t valid on Google Play, or the other way around. Refund requests are made to the store."
+        ],
+        [
+          "Complimentary codes",
+          "A complimentary code unlocks PRO for a limited time, starting when you redeem it. When the time is up, PRO turns off with no charge or renewal, and your records, activities and goals are kept. The code is redeemed in your device’s store, under that store’s rules."
         ],
         [
           "Permitted use",
@@ -194,6 +202,10 @@
           "PRO es opcional y desbloquea funciones extra con un único pago, sin suscripción. El precio aparece antes de la compra. Quien lo compró puede restaurarlo en otros dispositivos con la misma cuenta de la tienda, pero la compra hecha en la App Store no vale en Google Play, ni al revés. Los reembolsos se solicitan a la tienda."
         ],
         [
+          "Códigos de cortesía",
+          "Un código de cortesía activa PRO por tiempo limitado, a partir del canje. Al terminar el plazo, PRO se desactiva sin cobros ni renovación, y se conservan tus registros, actividades y metas. El código se canjea en la tienda de tu dispositivo, según sus reglas."
+        ],
+        [
           "Uso permitido",
           "Puedes usar la app para fines personales. No se permite copiar, revender ni distribuir versiones modificadas sin autorización."
         ],
@@ -263,6 +275,10 @@
         [
           "Achat de PRO",
           "PRO est facultatif et débloque des fonctions supplémentaires avec un paiement unique, sans abonnement. Le prix est affiché avant l’achat. Après l’achat, vous pouvez restaurer PRO sur d’autres appareils avec le même compte de la boutique, mais un achat fait sur l’App Store n’est pas valable sur Google Play, et inversement. Les demandes de remboursement se font auprès de la boutique."
+        ],
+        [
+          "Codes offerts",
+          "Un code offert active PRO pour une durée limitée, à compter de son utilisation. À la fin, PRO est désactivé sans frais ni renouvellement, et vos données, activités et objectifs sont conservés. Le code s’utilise dans la boutique de votre appareil, selon ses règles."
         ],
         [
           "Utilisation autorisée",
@@ -336,6 +352,10 @@
           "PRO ist optional und schaltet mit einer einmaligen Zahlung zusätzliche Funktionen frei, ohne Abo. Der Preis wird vor dem Kauf angezeigt. Nach dem Kauf kannst du PRO auf anderen Geräten mit demselben Store-Konto wiederherstellen. Ein Kauf im App Store gilt jedoch nicht bei Google Play und umgekehrt. Erstattungen beantragst du beim Store."
         ],
         [
+          "Gratiscodes",
+          "Ein Gratiscode schaltet PRO für begrenzte Zeit ab dem Einlösen frei. Danach endet PRO ohne Kosten und ohne Verlängerung; deine Einträge, Aktivitäten und Ziele bleiben erhalten. Der Code wird im Store deines Geräts nach dessen Regeln eingelöst."
+        ],
+        [
           "Erlaubte Nutzung",
           "Du darfst die App für persönliche Zwecke nutzen. Es ist nicht erlaubt, sie ohne Genehmigung zu kopieren, weiterzuverkaufen oder in veränderter Form zu verbreiten."
         ],
@@ -407,6 +427,10 @@
           "PRO 是可选项目，一次付费即可解锁更多功能，无需订阅。购买前会显示价格。购买后，你可以使用同一商店账户在其他设备上恢复 PRO，但在 App Store 的购买不适用于 Google Play，反之亦然。退款请向商店申请。"
         ],
         [
+          "赠送代码",
+          "赠送代码可在限定时间内解锁 PRO，自兑换时起计算。到期后 PRO 会自动关闭，不收费也不续订，你的记录、活动和目标都会保留。代码在你设备的应用商店中兑换，并遵循该商店的规则。"
+        ],
+        [
           "允许的用途",
           "你可以将本 App 用于个人用途。未经授权，不得复制、转售或分发其修改版本。"
         ],
@@ -476,6 +500,10 @@
         [
           "PROの購入",
           "PROは任意で、一度の支払いで追加機能が使えるようになります。サブスクリプションではありません。価格は購入前に表示されます。購入後は、同じストアアカウントを使うほかのデバイスでPROを復元できますが、App Storeでの購入はGoogle Playでは無効で、その逆も同様です。返金はストアに申請してください。"
+        ],
+        [
+          "無料コード",
+          "無料コードを使うと、使用した時点から一定期間PROを利用できます。期間が終わるとPROは無効になりますが、料金や自動更新はなく、記録、アクティビティ、目標はそのまま残ります。コードはお使いのデバイスのストアで、その規約に従って使用します。"
         ],
         [
           "許可される利用",
