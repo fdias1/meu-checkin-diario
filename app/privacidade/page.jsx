@@ -1,8 +1,7 @@
-import { PRIVACY } from "@/lib/legal";
-import LegalPage from "../components/LegalPage";
+import LegalPage, { legalMetadata } from "../components/LegalPage";
 
-export const metadata = { title: "Política de privacidade | Check-in Diário" };
+export const metadata = legalMetadata("privacy", "pt");
 
 export default function PrivacyPage() {
-  return <LegalPage {...PRIVACY} />;
+  return <LegalPage page="privacy" path="/privacidade" lang="pt" />;
 }

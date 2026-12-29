@@ -1281,3 +1281,20 @@ fieldset {
   margin-bottom: 0.35rem;
   font-size: 1.2rem;
 }
+
+.legal-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.legal-languages a {
+  padding: 0.35rem 0;
+  color: inherit;
+}
+
+.legal-languages a[aria-current] {
+  font-weight: 600;
+  text-decoration: none;
+}

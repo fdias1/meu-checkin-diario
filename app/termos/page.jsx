@@ -1,8 +1,7 @@
-import { TERMS } from "@/lib/legal";
-import LegalPage from "../components/LegalPage";
+import LegalPage, { legalMetadata } from "../components/LegalPage";
 
-export const metadata = { title: "Termos de uso | Check-in Diário" };
+export const metadata = legalMetadata("terms", "pt");
 
 export default function TermsPage() {
-  return <LegalPage {...TERMS} />;
+  return <LegalPage page="terms" path="/termos" lang="pt" />;
 }

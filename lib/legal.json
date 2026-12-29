@@ -1,0 +1,527 @@
+{
+  "pt": {
+    "locale": "pt-BR",
+    "appName": "Check-in Diário",
+    "updated": "Última atualização: 29 de dezembro de 2026",
+    "privacy": {
+      "title": "Política de privacidade",
+      "sections": [
+        [
+          "Seus dados ficam no aparelho",
+          "Check-ins, atividades e metas são gravados em um banco de dados local. O app não tem conta, anúncios nem ferramentas de análise, e não nos envia esses dados."
+        ],
+        [
+          "Backup do sistema",
+          "Se o backup do iCloud ou do Google estiver ligado no aparelho, ele pode incluir os dados do app, conforme as regras da Apple ou do Google."
+        ],
+        [
+          "Backup manual",
+          "Ao tocar em “Salvar backup”, o app cria um arquivo e você escolhe para onde enviá-lo."
+        ],
+        [
+          "Importar da versão web",
+          "Só se você usar essa opção, o username digitado é enviado ao site meu-checkin-diario.vercel.app para buscar os check-ins, atividades e metas salvos lá."
+        ],
+        [
+          "Compra do PRO",
+          "O pagamento é feito pela App Store ou pelo Google Play, conforme as regras de cada loja. Não recebemos seus dados de pagamento. O app só pergunta à loja se a sua conta tem o PRO e guarda a resposta no aparelho."
+        ],
+        [
+          "Como apagar",
+          "Remover o app apaga os dados do aparelho. Backups que você salvou, inclusive os do sistema, precisam ser apagados por você."
+        ],
+        [
+          "Contato",
+          "Dúvidas ou pedidos: contato@fabiodias.tech"
+        ]
+      ]
+    },
+    "terms": {
+      "title": "Termos de uso",
+      "sections": [
+        [
+          "O que o app faz",
+          "O Check-in Diário registra os dias em que você fez suas atividades e mostra seu progresso em relação às metas que você definiu. Ao usar o app, você concorda com estes termos."
+        ],
+        [
+          "Não é orientação de saúde",
+          "O app não avalia sua saúde nem recomenda exercícios. Procure um profissional antes de começar ou mudar uma rotina de atividade física."
+        ],
+        [
+          "Seus dados são sua responsabilidade",
+          "Os registros ficam só no seu aparelho e não temos cópia deles. Se você perder o aparelho ou remover o app sem um backup, não conseguimos recuperá-los."
+        ],
+        [
+          "Compra do PRO",
+          "O PRO é opcional e libera recursos extras com um único pagamento, sem assinatura. O preço aparece antes da compra. Quem comprou pode restaurar o PRO em outros aparelhos com a mesma conta da loja, mas a compra feita na App Store não vale no Google Play, nem o contrário. Pedidos de reembolso são feitos à loja."
+        ],
+        [
+          "Uso permitido",
+          "Você pode usar o app para fins pessoais. Não é permitido copiar, revender ou distribuir versões modificadas dele sem autorização."
+        ],
+        [
+          "Disponibilidade",
+          "Trabalhamos para que o app funcione bem, mas ele pode ter falhas, mudar ou deixar de ser oferecido. Nada nestes termos limita os direitos que a lei garante a você como consumidor."
+        ],
+        [
+          "Mudanças nos termos",
+          "Se estes termos mudarem, a nova versão aparecerá aqui, com a data de atualização."
+        ],
+        [
+          "Contato",
+          "Dúvidas ou pedidos: contato@fabiodias.tech"
+        ]
+      ]
+    }
+  },
+  "en": {
+    "locale": "en-US",
+    "appName": "Daily Check-in",
+    "updated": "Last updated: December 29, 2026",
+    "privacy": {
+      "title": "Privacy policy",
+      "sections": [
+        [
+          "Your data stays on your device",
+          "Check-ins, activities and goals are stored in a local database. The app has no accounts, ads or analytics tools, and doesn’t send us this data."
+        ],
+        [
+          "System backup",
+          "If iCloud or Google backup is turned on, it may include the app’s data, under Apple’s or Google’s rules."
+        ],
+        [
+          "Manual backup",
+          "When you tap “Save backup”, the app creates a file and you choose where to send it."
+        ],
+        [
+          "Import from the web version",
+          "Only if you use this option, the username you enter is sent to meu-checkin-diario.vercel.app to fetch the check-ins, activities and goals saved there."
+        ],
+        [
+          "PRO purchase",
+          "Payment is handled by the App Store or Google Play, under each store’s rules. We don’t receive your payment details. The app only asks the store whether your account has PRO and keeps the answer on your device."
+        ],
+        [
+          "How to delete",
+          "Removing the app deletes its data from your device. Backups you saved, including system backups, must be deleted by you."
+        ],
+        [
+          "Contact",
+          "Questions or requests: contato@fabiodias.tech"
+        ]
+      ]
+    },
+    "terms": {
+      "title": "Terms of use",
+      "sections": [
+        [
+          "What the app does",
+          "Daily Check-in records the days you did your activities and shows your progress toward the goals you set. By using the app, you agree to these terms."
+        ],
+        [
+          "Not health advice",
+          "The app doesn’t assess your health or recommend exercise. Talk to a professional before starting or changing a physical activity routine."
+        ],
+        [
+          "Your data is your responsibility",
+          "Your records stay only on your device and we don’t have a copy. If you lose the device or remove the app without a backup, we can’t recover them."
+        ],
+        [
+          "PRO purchase",
+          "PRO is optional and unlocks extra features with a single payment, no subscription. The price is shown before you buy. If you bought PRO, you can restore it on other devices with the same store account, but a purchase made on the App Store isn’t valid on Google Play, or the other way around. Refund requests are made to the store."
+        ],
+        [
+          "Permitted use",
+          "You may use the app for personal purposes. Copying, reselling or distributing modified versions without permission is not allowed."
+        ],
+        [
+          "Availability",
+          "We work to keep the app running well, but it may have faults, change or stop being offered. Nothing in these terms limits the rights the law gives you as a consumer."
+        ],
+        [
+          "Changes to these terms",
+          "If these terms change, the new version will appear here with its date."
+        ],
+        [
+          "Contact",
+          "Questions or requests: contato@fabiodias.tech"
+        ]
+      ]
+    }
+  },
+  "es": {
+    "locale": "es",
+    "appName": "Check-in Diario",
+    "updated": "Última actualización: 29 de diciembre de 2026",
+    "privacy": {
+      "title": "Política de privacidad",
+      "sections": [
+        [
+          "Tus datos se quedan en el dispositivo",
+          "Los check-ins, las actividades y las metas se guardan en una base de datos local. La app no tiene cuentas, anuncios ni herramientas de análisis, y no nos envía esos datos."
+        ],
+        [
+          "Copia de seguridad del sistema",
+          "Si la copia de seguridad de iCloud o de Google está activada, puede incluir los datos de la app, según las reglas de Apple o de Google."
+        ],
+        [
+          "Copia manual",
+          "Al tocar “Guardar copia”, la app crea un archivo y tú eliges adónde enviarlo."
+        ],
+        [
+          "Importar de la versión web",
+          "Solo si usas esta opción, el nombre de usuario que escribas se envía a meu-checkin-diario.vercel.app para buscar los check-ins, las actividades y las metas guardados allí."
+        ],
+        [
+          "Compra de PRO",
+          "El pago lo gestiona la App Store o Google Play, según las reglas de cada tienda. No recibimos tus datos de pago. La app solo pregunta a la tienda si tu cuenta tiene PRO y guarda la respuesta en el dispositivo."
+        ],
+        [
+          "Cómo borrar",
+          "Al eliminar la app se borran sus datos del dispositivo. Las copias que guardaste, incluidas las del sistema, debes borrarlas tú."
+        ],
+        [
+          "Contacto",
+          "Dudas o solicitudes: contato@fabiodias.tech"
+        ]
+      ]
+    },
+    "terms": {
+      "title": "Términos de uso",
+      "sections": [
+        [
+          "Qué hace la app",
+          "Check-in Diario registra los días en que hiciste tus actividades y muestra tu progreso hacia las metas que definiste. Al usar la app, aceptas estos términos."
+        ],
+        [
+          "No es orientación de salud",
+          "La app no evalúa tu salud ni recomienda ejercicios. Consulta a un profesional antes de empezar o cambiar una rutina de actividad física."
+        ],
+        [
+          "Tus datos son tu responsabilidad",
+          "Los registros están solo en tu dispositivo y no tenemos copia de ellos. Si pierdes el dispositivo o eliminas la app sin una copia, no podemos recuperarlos."
+        ],
+        [
+          "Compra de PRO",
+          "PRO es opcional y desbloquea funciones extra con un único pago, sin suscripción. El precio aparece antes de la compra. Quien lo compró puede restaurarlo en otros dispositivos con la misma cuenta de la tienda, pero la compra hecha en la App Store no vale en Google Play, ni al revés. Los reembolsos se solicitan a la tienda."
+        ],
+        [
+          "Uso permitido",
+          "Puedes usar la app para fines personales. No se permite copiar, revender ni distribuir versiones modificadas sin autorización."
+        ],
+        [
+          "Disponibilidad",
+          "Trabajamos para que la app funcione bien, pero puede tener fallos, cambiar o dejar de ofrecerse. Nada en estos términos limita los derechos que la ley te garantiza como consumidor."
+        ],
+        [
+          "Cambios en los términos",
+          "Si estos términos cambian, la nueva versión aparecerá aquí, con la fecha de actualización."
+        ],
+        [
+          "Contacto",
+          "Dudas o solicitudes: contato@fabiodias.tech"
+        ]
+      ]
+    }
+  },
+  "fr": {
+    "locale": "fr",
+    "appName": "Check-in du jour",
+    "updated": "Dernière mise à jour : 29 décembre 2026",
+    "privacy": {
+      "title": "Confidentialité",
+      "sections": [
+        [
+          "Vos données restent sur l’appareil",
+          "Les check-ins, les activités et les objectifs sont enregistrés dans une base de données locale. L’app n’a ni compte, ni publicité, ni outil d’analyse, et ne nous envoie pas ces données."
+        ],
+        [
+          "Sauvegarde du système",
+          "Si la sauvegarde iCloud ou Google est activée, elle peut inclure les données de l’app, selon les règles d’Apple ou de Google."
+        ],
+        [
+          "Sauvegarde manuelle",
+          "Quand vous touchez « Enregistrer une sauvegarde », l’app crée un fichier et vous choisissez où l’envoyer."
+        ],
+        [
+          "Importer de la version web",
+          "Uniquement si vous utilisez cette option, le nom d’utilisateur saisi est envoyé à meu-checkin-diario.vercel.app pour récupérer les check-ins, activités et objectifs qui y sont enregistrés."
+        ],
+        [
+          "Achat de PRO",
+          "Le paiement est géré par l’App Store ou Google Play, selon les règles de chaque boutique. Nous ne recevons pas vos données de paiement. L’app demande seulement à la boutique si votre compte possède PRO et conserve la réponse sur l’appareil."
+        ],
+        [
+          "Comment supprimer",
+          "Supprimer l’app efface ses données de l’appareil. Les sauvegardes que vous avez enregistrées, y compris celles du système, doivent être supprimées par vous."
+        ],
+        [
+          "Contact",
+          "Questions ou demandes : contato@fabiodias.tech"
+        ]
+      ]
+    },
+    "terms": {
+      "title": "Conditions d’utilisation",
+      "sections": [
+        [
+          "Ce que fait l’app",
+          "Check-in du jour enregistre les jours où vous avez fait vos activités et montre votre progression vers les objectifs que vous avez définis. En utilisant l’app, vous acceptez ces conditions."
+        ],
+        [
+          "Pas un conseil de santé",
+          "L’app n’évalue pas votre santé et ne recommande pas d’exercices. Consultez un professionnel avant de commencer ou de modifier une activité physique."
+        ],
+        [
+          "Vos données sont sous votre responsabilité",
+          "Les données restent uniquement sur votre appareil et nous n’en avons aucune copie. Si vous perdez l’appareil ou supprimez l’app sans sauvegarde, nous ne pouvons pas les récupérer."
+        ],
+        [
+          "Achat de PRO",
+          "PRO est facultatif et débloque des fonctions supplémentaires avec un paiement unique, sans abonnement. Le prix est affiché avant l’achat. Après l’achat, vous pouvez restaurer PRO sur d’autres appareils avec le même compte de la boutique, mais un achat fait sur l’App Store n’est pas valable sur Google Play, et inversement. Les demandes de remboursement se font auprès de la boutique."
+        ],
+        [
+          "Utilisation autorisée",
+          "Vous pouvez utiliser l’app à des fins personnelles. Il est interdit d’en copier, revendre ou distribuer des versions modifiées sans autorisation."
+        ],
+        [
+          "Disponibilité",
+          "Nous veillons au bon fonctionnement de l’app, mais elle peut avoir des défauts, changer ou ne plus être proposée. Rien dans ces conditions ne limite les droits que la loi vous garantit en tant que consommateur."
+        ],
+        [
+          "Modification des conditions",
+          "Si ces conditions changent, la nouvelle version apparaîtra ici, avec sa date."
+        ],
+        [
+          "Contact",
+          "Questions ou demandes : contato@fabiodias.tech"
+        ]
+      ]
+    }
+  },
+  "de": {
+    "locale": "de",
+    "appName": "Tages-Check-in",
+    "updated": "Zuletzt aktualisiert: 29. Dezember 2026",
+    "privacy": {
+      "title": "Datenschutz",
+      "sections": [
+        [
+          "Deine Daten bleiben auf dem Gerät",
+          "Check-ins, Aktivitäten und Ziele werden in einer lokalen Datenbank gespeichert. Die App hat keine Konten, keine Werbung und keine Analysetools und sendet uns diese Daten nicht."
+        ],
+        [
+          "Backup des Systems",
+          "Wenn das Backup von iCloud oder Google aktiviert ist, kann es die Daten der App enthalten. Es gelten die Regeln von Apple oder Google."
+        ],
+        [
+          "Manuelles Backup",
+          "Wenn du auf „Backup speichern“ tippst, erstellt die App eine Datei und du wählst, wohin sie gesendet wird."
+        ],
+        [
+          "Aus der Webversion importieren",
+          "Nur wenn du diese Option nutzt, wird der eingegebene Benutzername an meu-checkin-diario.vercel.app gesendet, um die dort gespeicherten Check-ins, Aktivitäten und Ziele abzurufen."
+        ],
+        [
+          "Kauf von PRO",
+          "Die Zahlung wird über den App Store oder Google Play nach den Regeln des jeweiligen Stores abgewickelt. Wir erhalten deine Zahlungsdaten nicht. Die App fragt den Store nur, ob dein Konto PRO hat, und speichert die Antwort auf dem Gerät."
+        ],
+        [
+          "So löschst du Daten",
+          "Wenn du die App entfernst, werden ihre Daten vom Gerät gelöscht. Gespeicherte Backups, auch die des Systems, musst du selbst löschen."
+        ],
+        [
+          "Kontakt",
+          "Fragen oder Anliegen: contato@fabiodias.tech"
+        ]
+      ]
+    },
+    "terms": {
+      "title": "Nutzungsbedingungen",
+      "sections": [
+        [
+          "Was die App macht",
+          "Tages-Check-in hält die Tage fest, an denen du deine Aktivitäten gemacht hast, und zeigt deinen Fortschritt zu den Zielen, die du festgelegt hast. Mit der Nutzung der App stimmst du diesen Bedingungen zu."
+        ],
+        [
+          "Keine Gesundheitsberatung",
+          "Die App beurteilt nicht deine Gesundheit und empfiehlt keine Übungen. Sprich mit einer Fachperson, bevor du ein Training beginnst oder änderst."
+        ],
+        [
+          "Du bist für deine Daten verantwortlich",
+          "Die Einträge liegen nur auf deinem Gerät und wir haben keine Kopie davon. Wenn du das Gerät verlierst oder die App ohne Backup entfernst, können wir sie nicht wiederherstellen."
+        ],
+        [
+          "Kauf von PRO",
+          "PRO ist optional und schaltet mit einer einmaligen Zahlung zusätzliche Funktionen frei, ohne Abo. Der Preis wird vor dem Kauf angezeigt. Nach dem Kauf kannst du PRO auf anderen Geräten mit demselben Store-Konto wiederherstellen. Ein Kauf im App Store gilt jedoch nicht bei Google Play und umgekehrt. Erstattungen beantragst du beim Store."
+        ],
+        [
+          "Erlaubte Nutzung",
+          "Du darfst die App für persönliche Zwecke nutzen. Es ist nicht erlaubt, sie ohne Genehmigung zu kopieren, weiterzuverkaufen oder in veränderter Form zu verbreiten."
+        ],
+        [
+          "Verfügbarkeit",
+          "Wir arbeiten daran, dass die App gut funktioniert, aber sie kann Fehler haben, sich ändern oder eingestellt werden. Nichts in diesen Bedingungen schränkt deine gesetzlichen Verbraucherrechte ein."
+        ],
+        [
+          "Änderungen der Bedingungen",
+          "Wenn sich diese Bedingungen ändern, erscheint die neue Fassung hier mit Datum."
+        ],
+        [
+          "Kontakt",
+          "Fragen oder Anliegen: contato@fabiodias.tech"
+        ]
+      ]
+    }
+  },
+  "zh": {
+    "locale": "zh-CN",
+    "appName": "每日打卡",
+    "updated": "最后更新：2026 年 12 月 29 日",
+    "privacy": {
+      "title": "隐私政策",
+      "sections": [
+        [
+          "你的数据保存在设备上",
+          "打卡记录、活动和目标都保存在本地数据库中。本 App 没有账户、广告或分析工具，也不会向我们发送这些数据。"
+        ],
+        [
+          "系统备份",
+          "如果设备开启了 iCloud 或 Google 备份，其中可能包含本 App 的数据，并受 Apple 或 Google 的规则约束。"
+        ],
+        [
+          "手动备份",
+          "点按“保存备份”后，App 会创建一个文件，由你选择发送到哪里。"
+        ],
+        [
+          "从网页版导入",
+          "只有在你使用此选项时，所输入的用户名才会发送到 meu-checkin-diario.vercel.app，用于获取保存在那里的打卡记录、活动和目标。"
+        ],
+        [
+          "购买 PRO",
+          "付款由 App Store 或 Google Play 按各自规则处理。我们不会收到你的付款信息。App 只会向商店查询你的账户是否拥有 PRO，并将结果保存在设备上。"
+        ],
+        [
+          "如何删除",
+          "移除 App 会删除设备上的数据。你保存的备份（包括系统备份）需要由你自行删除。"
+        ],
+        [
+          "联系方式",
+          "如有疑问或请求：contato@fabiodias.tech"
+        ]
+      ]
+    },
+    "terms": {
+      "title": "使用条款",
+      "sections": [
+        [
+          "App 的功能",
+          "“每日打卡”记录你进行活动的日期，并显示你距离所设目标的进度。使用本 App 即表示你同意这些条款。"
+        ],
+        [
+          "不构成健康建议",
+          "本 App 不评估你的健康状况，也不推荐运动。开始或改变运动习惯之前，请咨询专业人士。"
+        ],
+        [
+          "数据由你负责保管",
+          "记录只保存在你的设备上，我们没有副本。如果你丢失设备，或在没有备份的情况下移除 App，我们无法恢复这些记录。"
+        ],
+        [
+          "购买 PRO",
+          "PRO 是可选项目，一次付费即可解锁更多功能，无需订阅。购买前会显示价格。购买后，你可以使用同一商店账户在其他设备上恢复 PRO，但在 App Store 的购买不适用于 Google Play，反之亦然。退款请向商店申请。"
+        ],
+        [
+          "允许的用途",
+          "你可以将本 App 用于个人用途。未经授权，不得复制、转售或分发其修改版本。"
+        ],
+        [
+          "可用性",
+          "我们努力让 App 正常运行，但它可能出现故障、发生变化或停止提供。这些条款不限制法律赋予你的消费者权利。"
+        ],
+        [
+          "条款变更",
+          "如果这些条款有变更，新版本将连同更新日期显示在这里。"
+        ],
+        [
+          "联系方式",
+          "如有疑问或请求：contato@fabiodias.tech"
+        ]
+      ]
+    }
+  },
+  "ja": {
+    "locale": "ja",
+    "appName": "毎日チェックイン",
+    "updated": "最終更新日：2026年12月29日",
+    "privacy": {
+      "title": "プライバシーポリシー",
+      "sections": [
+        [
+          "データはデバイスに保存されます",
+          "チェックイン、アクティビティ、目標はデバイス内のデータベースに保存されます。このアプリにはアカウント、広告、分析ツールがなく、これらのデータが当方に送信されることはありません。"
+        ],
+        [
+          "システムのバックアップ",
+          "iCloudまたはGoogleのバックアップがオンの場合、AppleまたはGoogleの規約に従って、アプリのデータが含まれることがあります。"
+        ],
+        [
+          "手動バックアップ",
+          "「バックアップを保存」をタップするとファイルが作成され、送り先を選べます。"
+        ],
+        [
+          "ウェブ版からの読み込み",
+          "この機能を使う場合に限り、入力したユーザー名がmeu-checkin-diario.vercel.appに送信され、そこに保存されているチェックイン、アクティビティ、目標を取得します。"
+        ],
+        [
+          "PROの購入",
+          "支払いはApp StoreまたはGoogle Playが、各ストアの規約に従って処理します。当方が支払い情報を受け取ることはありません。アプリは、お使いのアカウントにPROがあるかをストアに確認し、その結果をデバイスに保存するだけです。"
+        ],
+        [
+          "削除の方法",
+          "アプリを削除すると、デバイス上のデータも削除されます。保存したバックアップ（システムのものを含む）は、ご自身で削除してください。"
+        ],
+        [
+          "お問い合わせ",
+          "ご質問やご要望：contato@fabiodias.tech"
+        ]
+      ]
+    },
+    "terms": {
+      "title": "利用規約",
+      "sections": [
+        [
+          "アプリの機能",
+          "「毎日チェックイン」は、アクティビティを行った日を記録し、設定した目標に対する進み具合を表示します。アプリを使用することで、この規約に同意したものとみなされます。"
+        ],
+        [
+          "健康に関する助言ではありません",
+          "このアプリは健康状態の評価や運動の推奨を行いません。運動を始めたり変えたりする前に、専門家に相談してください。"
+        ],
+        [
+          "データの管理について",
+          "記録はお使いのデバイスにのみ保存され、当方はその控えを持っていません。デバイスを紛失した場合や、バックアップなしでアプリを削除した場合、記録を復元することはできません。"
+        ],
+        [
+          "PROの購入",
+          "PROは任意で、一度の支払いで追加機能が使えるようになります。サブスクリプションではありません。価格は購入前に表示されます。購入後は、同じストアアカウントを使うほかのデバイスでPROを復元できますが、App Storeでの購入はGoogle Playでは無効で、その逆も同様です。返金はストアに申請してください。"
+        ],
+        [
+          "許可される利用",
+          "このアプリは個人的な目的で利用できます。許可なく複製、転売、または改変したものを配布することはできません。"
+        ],
+        [
+          "提供について",
+          "アプリが正常に動作するよう努めていますが、不具合の発生、内容の変更、提供の終了が生じることがあります。この規約は、法律で認められた消費者の権利を制限するものではありません。"
+        ],
+        [
+          "規約の変更",
+          "この規約を変更した場合は、更新日とともに新しい内容をここに掲載します。"
+        ],
+        [
+          "お問い合わせ",
+          "ご質問やご要望：contato@fabiodias.tech"
+        ]
+      ]
+    }
+  }
+}
