@@ -10,8 +10,10 @@ Aplicativo simples para registrar check-ins diários, construído com Next.js e 
 
 ## 📋 Funcionalidades
 
-- ✅ Registrar novos check-ins com data e conteúdo
-- ✅ Visualizar todos os check-ins registrados
+- ✅ Registrar check-ins do dia ou retroativos, um por atividade em cada dia
+- ✅ Acompanhar o ano por dias (aba Check-ins) ou por atividade (aba Atividades)
+- ✅ Cadastrar, remover e ordenar atividades físicas, cada uma com sua cor
+- ✅ Definir metas anuais de dias, de atividades e por atividade
 - ✅ Interface simples e moderna
 - ✅ Hospedagem gratuita na Vercel
 
@@ -84,16 +86,28 @@ Se você criou o MongoDB manualmente:
 
 #### 3. Schema do Banco
 
-O MongoDB não requer schema pré-definido. A coleção `checkins` será criada automaticamente na primeira inserção. A estrutura dos documentos é:
+O MongoDB não requer schema pré-definido. As coleções e os índices são criados automaticamente na primeira requisição.
 
 ```javascript
+// checkins: único por username + date + activity_id
 {
   _id: ObjectId,
+  username: "maria123",
   date: "YYYY-MM-DD",
-  content: "texto do check-in",
+  activity_id: "uuid" | null, // null ou ausente = sem atividade definida
   created_at: ISODate
 }
+
+// settings: um documento por username
+{
+  _id: ObjectId,
+  username: "maria123",
+  activities: [{ id: "uuid", name: "Corrida", color: "laranja" }], // na ordem de exibição
+  goals: { days: 300, activities: 300, byActivity: { "uuid": 100 } }
+}
 ```
+
+Ao remover uma atividade, os check-ins dela mantêm o `activity_id` original e a interface os exibe como "sem atividade definida".
 
 #### 4. Deploy do Projeto
 
@@ -109,12 +123,16 @@ O MongoDB não requer schema pré-definido. A coleção `checkins` será criada 
 meu-checkin-diario/
 ├── app/
 │   ├── api/
-│   │   └── checkins/
-│   │       └── route.js      # API Routes (GET e POST)
-│   ├── page.jsx              # Página principal
+│   │   ├── checkins/route.js # GET e POST
+│   │   └── settings/route.js # Atividades e metas (GET e PUT)
+│   ├── [username]/page.jsx   # Página do usuário, com as duas abas
+│   ├── components/           # Abas, modais e gráficos
+│   ├── page.jsx              # Página inicial
 │   ├── layout.jsx            # Layout base
 │   └── globals.css           # Estilos globais
 ├── lib/
+│   ├── activities.js         # Paleta, limites e regras das atividades
+│   ├── validation.js         # Validação das entradas da API
 │   ├── db.js                 # Funções de banco de dados
 │   └── mongodb.js            # Cliente MongoDB
 ├── package.json
@@ -124,44 +142,35 @@ meu-checkin-diario/
 
 ## 🔌 API Endpoints
 
-### GET /api/checkins
+### GET /api/checkins?username=maria123
 
-Retorna todos os check-ins registrados, ordenados por data de criação (mais recentes primeiro).
-
-**Resposta:**
+Retorna os check-ins do usuário, dos mais recentes para os mais antigos.
 
 ```json
-[
-  {
-    "id": "507f1f77bcf86cd799439011",
-    "date": "2024-01-15",
-    "content": "Meu primeiro check-in",
-    "created_at": "2024-01-15T10:30:00.000Z"
-  }
-]
+[{ "date": "2026-01-15", "activityId": null }]
 ```
 
 ### POST /api/checkins
 
-Cria um novo check-in.
-
-**Body:**
+Cria um check-in. `date` (padrão: hoje) e `activityId` (padrão: sem atividade) são opcionais. Responde `409` se a atividade já tiver check-in na data.
 
 ```json
-{
-  "date": "2024-01-15",
-  "content": "Conteúdo do check-in"
-}
+{ "username": "maria123", "date": "2026-01-15", "activityId": "uuid" }
 ```
 
-**Resposta:**
+### GET /api/settings?username=maria123
+
+Retorna `{ activities, goals }`, com metas padrão de 300 dias e 300 atividades.
+
+### PUT /api/settings
+
+Substitui a lista de atividades e/ou as metas, e retorna o resultado. Itens de `activities` sem `id` são criados.
 
 ```json
 {
-  "id": "507f1f77bcf86cd799439011",
-  "date": "2024-01-15",
-  "content": "Conteúdo do check-in",
-  "created_at": "2024-01-15T10:30:00.000Z"
+  "username": "maria123",
+  "activities": [{ "name": "Corrida", "color": "laranja" }],
+  "goals": { "days": 300, "activities": 300, "byActivity": {} }
 }
 ```
 

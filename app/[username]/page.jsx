@@ -1,256 +1,215 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import Calendar from "../components/Calendar";
-import CalendarSkeleton from "../components/CalendarSkeleton";
-import StatsSkeleton from "../components/StatsSkeleton";
-import ButtonSkeleton from "../components/ButtonSkeleton";
-import RetroactiveCheckinModal from "../components/RetroactiveCheckinModal";
 import confetti from "canvas-confetti";
+import ActivitiesTab from "../components/ActivitiesTab";
+import Celebration from "../components/Celebration";
+import CheckinsTab from "../components/CheckinsTab";
+import PageSkeleton from "../components/PageSkeleton";
+import TabBar from "../components/TabBar";
+import { groupByDate, resolveCheckins } from "@/lib/activities";
+
+const ACTIVITIES_HASH = "#atividades";
+const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,30}$/;
+
+async function requestJson(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+function triggerConfetti() {
+  const options = {
+    particleCount: 80,
+    spread: 70,
+    startVelocity: 45,
+    colors: ["#1f8a4c", "#c4f07a", "#123a26", "#ffffff"],
+    zIndex: 3000,
+    disableForReducedMotion: true,
+  };
+  confetti({ ...options, angle: 60, origin: { x: 0, y: 0.7 } });
+  confetti({ ...options, angle: 120, origin: { x: 1, y: 0.7 } });
+}
 
 export default function UserCheckinPage() {
-  const params = useParams();
-  const username = params?.username;
-  
-  const [checkinDates, setCheckinDates] = useState([]);
+  const username = useParams()?.username;
+  const isValid = USERNAME_REGEX.test(username ?? "");
+
+  const [tab, setTab] = useState("checkins");
+  const [savedCheckins, setSavedCheckins] = useState([]);
+  const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const currentYear = new Date().getFullYear();
-  const totalGoal = 300;
+  const [effectPaused, setEffectPaused] = useState(false);
+  const successTimer = useRef(null);
 
-  // Validate username format
-  const isValidUsername = (username) => {
-    if (!username || username.length < 3 || username.length > 30) {
-      return false;
-    }
-    const usernameRegex = /^[a-zA-Z0-9_-]+$/;
-    return usernameRegex.test(username);
-  };
-
-  // Fetch checkins on component mount or when username changes
-  useEffect(() => {
-    if (username && isValidUsername(username)) {
-      fetchCheckins();
-    } else {
-      setError("Username inválido. Use apenas letras, números, hífens e underscores (3-30 caracteres).");
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
+    try {
+      const query = `?username=${encodeURIComponent(username)}`;
+      const [checkins, settings] = await Promise.all([
+        requestJson(`/api/checkins${query}`),
+        requestJson(`/api/settings${query}`),
+      ]);
+      setSavedCheckins(checkins);
+      setSettings(settings);
+    } catch (err) {
+      setLoadFailed(true);
+      console.error("Error loading data:", err);
+    } finally {
       setLoading(false);
     }
   }, [username]);
 
-  const fetchCheckins = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(`/api/checkins?username=${encodeURIComponent(username)}`);
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to fetch checkins");
-      }
-      const data = await response.json();
-      setCheckinDates(data);
-      setError(null);
-    } catch (err) {
-      setError(err.message || "Erro ao carregar check-ins. Tente novamente.");
-      console.error("Error fetching checkins:", err);
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    if (isValid) fetchData();
+  }, [isValid, fetchData]);
+
+  // A aba fica na URL para sobreviver a recarregar a página
+  useEffect(() => {
+    if (window.location.hash === ACTIVITIES_HASH) setTab("atividades");
+  }, []);
+
+  const changeTab = (nextTab) => {
+    setTab(nextTab);
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (nextTab === "atividades" ? ACTIVITIES_HASH : "")
+    );
+    window.scrollTo(0, 0);
   };
 
-  const triggerConfetti = () => {
-    const duration = 3000;
-    const animationEnd = Date.now() + duration;
-    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+  useEffect(() => () => clearTimeout(successTimer.current), []);
 
-    function randomInRange(min, max) {
-      return Math.random() * (max - min) + min;
-    }
-
-    const interval = setInterval(function () {
-      const timeLeft = animationEnd - Date.now();
-
-      if (timeLeft <= 0) {
-        return clearInterval(interval);
-      }
-
-      const particleCount = 50 * (timeLeft / duration);
-      confetti({
-        ...defaults,
-        particleCount,
-        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
-      });
-      confetti({
-        ...defaults,
-        particleCount,
-        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
-      });
-    }, 250);
-  };
-
-  const handleCheckin = async () => {
-    setSubmitting(true);
-    setError(null);
-    setSuccess(false);
-
-    try {
-      const response = await fetch("/api/checkins", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to create checkin");
-      }
-
-      const newCheckin = await response.json();
-      const today = new Date().toISOString().split("T")[0];
-      
-      // Add today to checkin dates
-      setCheckinDates([...checkinDates, today]);
-      
-      // Trigger confetti
-      triggerConfetti();
-      
-      setSuccess(true);
-      setTimeout(() => setSuccess(false), 3000);
-    } catch (err) {
-      setError(err.message || "Erro ao registrar check-in. Tente novamente.");
-      console.error("Error creating checkin:", err);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleRetroactiveCheckin = async (date) => {
+  const registerCheckin = async (date, activityId) => {
     const response = await fetch("/api/checkins", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ username, date }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, date, activityId }),
     });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || "Failed to create checkin");
+    // 409: já registrado em outra aba ou aparelho; basta refletir aqui
+    if (!response.ok && response.status !== 409) {
+      throw new Error(`HTTP ${response.status}`);
     }
 
-    const newCheckin = await response.json();
-    
-    // Add the date to checkin dates if not already present
-    if (!checkinDates.includes(date)) {
-      setCheckinDates([...checkinDates, date].sort());
-    }
-    
-    // Trigger confetti
+    setSavedCheckins((checkins) => [...checkins, { date, activityId }]);
     triggerConfetti();
-    
     setSuccess(true);
-    setTimeout(() => setSuccess(false), 3000);
+    clearTimeout(successTimer.current);
+    successTimer.current = setTimeout(() => setSuccess(false), 3000);
   };
 
-  const checkinCount = checkinDates.length;
-  const progress = (checkinCount / totalGoal) * 100;
-  const today = new Date().toISOString().split("T")[0];
-  const hasCheckedInToday = checkinDates.includes(today);
+  const saveSettings = async (changes) => {
+    setSettings(
+      await requestJson("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, ...changes }),
+      })
+    );
+  };
 
-  if (!username || !isValidUsername(username)) {
+  if (!isValid) {
     return (
-      <div className="container">
-        <h1>📝 Meu Check-in Diário</h1>
-        <div className="error-message">
-          Username inválido. Use apenas letras, números, hífens e underscores (3-30 caracteres).
+      <main className="page">
+        <div className="notice">
+          <h1>Username inválido</h1>
+          <p>Use de 3 a 30 letras, números, hífens ou underscores.</p>
+          <Link href="/" className="button button-primary">
+            Escolher outro username
+          </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
+  const isReady = !loading && !loadFailed;
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  const isThisYear = (date) => date.startsWith(`${currentYear}-`);
+
+  const activities = settings?.activities ?? [];
+  const goals = settings?.goals;
+  const checkins = resolveCheckins(savedCheckins, activities);
+  const doneByDate = groupByDate(checkins);
+
+  // As metas são anuais; as sequências usam todo o histórico para não quebrar na virada.
+  const yearCheckins = checkins.filter(({ date }) => isThisYear(date));
+  const dayCount = [...doneByDate.keys()].filter(isThisYear).length;
+  const isGoalMet =
+    isReady &&
+    (tab === "checkins"
+      ? dayCount >= goals.days
+      : yearCheckins.length >= goals.activities);
+
   return (
-    <div className="container">
-      <h1>📝 Meu Check-in Diário - @{username}</h1>
+    <main className={`page ${isGoalMet ? "is-celebrating" : ""}`}>
+      {isGoalMet && <Celebration paused={effectPaused} />}
 
-      {loading ? (
-        <StatsSkeleton />
-      ) : (
-        <div className="stats-section">
-          <div className="stats-card">
-            <div className="stats-number">{checkinCount}</div>
-            <div className="stats-label">de {totalGoal} check-ins</div>
-          </div>
-          <div className="progress-bar-container">
-            <div
-              className="progress-bar"
-              style={{ width: `${Math.min(progress, 100)}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      {loading ? (
-        <ButtonSkeleton />
-      ) : (
-        <div className="checkin-section">
+      <header className="page-header">
+        <Link href="/" className="page-brand">
+          Meu Check-in Diário
+        </Link>
+        <h1>@{username}</h1>
+        {isGoalMet && (
           <button
-            onClick={handleCheckin}
-            disabled={submitting || hasCheckedInToday}
-            className={`checkin-button ${hasCheckedInToday ? "disabled" : ""} ${
-              success ? "success" : ""
-            }`}
+            className="motion-toggle"
+            onClick={() => setEffectPaused((paused) => !paused)}
+            aria-label={effectPaused ? "Retomar animação" : "Pausar animação"}
+            title={effectPaused ? "Retomar animação" : "Pausar animação"}
           >
-            {submitting
-              ? "Registrando..."
-              : hasCheckedInToday
-              ? "✓ Check-in já feito hoje!"
-              : "Fazer Check-in Hoje"}
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path
+                d={effectPaused ? "M4 2.5v11l9-5.5z" : "M4 3h3v10H4zM9 3h3v10H9z"}
+                fill="currentColor"
+              />
+            </svg>
           </button>
+        )}
+      </header>
 
-          {error && (
-            <div className="toast toast-error">
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className="toast toast-success">
-              🎉 Check-in registrado com sucesso!
-            </div>
-          )}
+      {loading ? (
+        <PageSkeleton />
+      ) : loadFailed ? (
+        <div className="notice" role="alert">
+          <h2>Não foi possível carregar seus dados</h2>
+          <p>Verifique sua conexão e tente de novo.</p>
+          <button className="button button-primary" onClick={fetchData}>
+            Tentar de novo
+          </button>
         </div>
+      ) : tab === "checkins" ? (
+        <CheckinsTab
+          activities={activities}
+          doneByDate={doneByDate}
+          count={dayCount}
+          goal={goals.days}
+          isGoalMet={isGoalMet}
+          today={today}
+          onCheckin={registerCheckin}
+        />
+      ) : (
+        <ActivitiesTab
+          activities={activities}
+          goals={goals}
+          checkins={yearCheckins}
+          isGoalMet={isGoalMet}
+          year={currentYear}
+          onSaveActivities={(activities) => saveSettings({ activities })}
+          onSaveGoals={(goals) => saveSettings({ goals })}
+        />
       )}
 
-      <div className="calendar-section">
-        <h2>Calendário {currentYear}</h2>
-        {loading ? (
-          <CalendarSkeleton />
-        ) : (
-          <>
-            <Calendar checkinDates={checkinDates} currentYear={currentYear} />
-            <div className="retroactive-link-container">
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="retroactive-link"
-                type="button"
-              >
-                Adicionar check-in retroativo
-              </button>
-            </div>
-          </>
-        )}
-      </div>
+      <TabBar active={tab} onChange={changeTab} />
 
-      <RetroactiveCheckinModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={handleRetroactiveCheckin}
-        username={username}
-      />
-    </div>
+      <div className="toast-region" role="status">
+        {success && <div className="toast">Check-in registrado</div>}
+      </div>
+    </main>
   );
 }
-

@@ -1,44 +1,16 @@
 import { NextResponse } from "next/server";
-import { getCheckins, createCheckin, initDatabase, checkinExists } from "@/lib/db";
+import {
+  createCheckin,
+  ensureDatabaseInitialized,
+  getCheckins,
+  getSettings,
+} from "@/lib/db";
+import { validateUsername } from "@/lib/validation";
 
-// Initialize database on first request
-let dbInitialized = false;
+// Evita que o build execute a rota (e acesse o banco) ao tentar pré-renderizá-la
+export const dynamic = "force-dynamic";
 
-async function ensureDatabaseInitialized() {
-  if (!dbInitialized) {
-    try {
-      await initDatabase();
-      dbInitialized = true;
-    } catch (error) {
-      console.error("Database initialization error:", error);
-    }
-  }
-}
-
-// Validate username
-function validateUsername(username) {
-  if (!username || typeof username !== "string") {
-    return { valid: false, error: "Username is required" };
-  }
-
-  const trimmed = username.trim();
-  if (trimmed.length < 3 || trimmed.length > 30) {
-    return { valid: false, error: "Username must be between 3 and 30 characters" };
-  }
-
-  // Only letters, numbers, hyphens, and underscores
-  const usernameRegex = /^[a-zA-Z0-9_-]+$/;
-  if (!usernameRegex.test(trimmed)) {
-    return {
-      valid: false,
-      error: "Username can only contain letters, numbers, hyphens, and underscores",
-    };
-  }
-
-  return { valid: true, username: trimmed };
-}
-
-// GET /api/checkins?username=xxx - Get all checkin dates for a username
+// GET /api/checkins?username=xxx - Get all checkins for a username
 export async function GET(request) {
   try {
     await ensureDatabaseInitialized();
@@ -59,13 +31,14 @@ export async function GET(request) {
   }
 }
 
-// POST /api/checkins - Create a new checkin for today or a specific date
+// POST /api/checkins - Create a checkin for today or a specific date,
+// optionally linked to one of the user's activities
 export async function POST(request) {
   try {
     await ensureDatabaseInitialized();
 
     const body = await request.json();
-    const { username, date } = body;
+    const { username, date, activityId = null } = body;
 
     const validation = validateUsername(username);
     if (!validation.valid) {
@@ -93,24 +66,23 @@ export async function POST(request) {
       checkinDate = new Date().toISOString().split("T")[0];
     }
 
-    // Check if checkin already exists for this date and username
-    const exists = await checkinExists(checkinDate, validation.username);
-    if (exists) {
-      const dateLabel = checkinDate === new Date().toISOString().split("T")[0] 
-        ? "today" 
-        : `date ${checkinDate}`;
-      return NextResponse.json({ error: `Check-in already registered for ${dateLabel}` }, { status: 400 });
+    if (activityId !== null) {
+      const { activities } = await getSettings(validation.username);
+      if (!activities.some((activity) => activity.id === activityId)) {
+        return NextResponse.json({ error: "Unknown activity" }, { status: 400 });
+      }
     }
 
-    const checkin = await createCheckin(checkinDate, validation.username);
+    const checkin = await createCheckin(checkinDate, validation.username, activityId);
+    if (!checkin) {
+      return NextResponse.json(
+        { error: "Check-in already registered for this date and activity" },
+        { status: 409 }
+      );
+    }
     return NextResponse.json(checkin, { status: 201 });
   } catch (error) {
     console.error("Error in POST /api/checkins:", error);
-
-    // Handle duplicate key error
-    if (error.message && error.message.includes("already exists")) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
 
     return NextResponse.json({ error: "Failed to create checkin" }, { status: 500 });
   }
