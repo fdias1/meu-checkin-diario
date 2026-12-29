@@ -19,10 +19,6 @@
           "Ao tocar em “Salvar backup”, o app cria um arquivo e você escolhe para onde enviá-lo."
         ],
         [
-          "Importar da versão web",
-          "Só se você usar essa opção, o username digitado é enviado ao site meu-checkin-diario.vercel.app para buscar os check-ins, atividades e metas salvos lá."
-        ],
-        [
           "Compra do PRO",
           "O pagamento é feito pela App Store ou pelo Google Play, conforme as regras de cada loja. Não recebemos seus dados de pagamento. O app só pergunta à loja se a sua conta tem o PRO e guarda a resposta no aparelho."
         ],
@@ -92,10 +88,6 @@
         [
           "Manual backup",
           "When you tap “Save backup”, the app creates a file and you choose where to send it."
-        ],
-        [
-          "Import from the web version",
-          "Only if you use this option, the username you enter is sent to meu-checkin-diario.vercel.app to fetch the check-ins, activities and goals saved there."
         ],
         [
           "PRO purchase",
@@ -169,10 +161,6 @@
           "Al tocar “Guardar copia”, la app crea un archivo y tú eliges adónde enviarlo."
         ],
         [
-          "Importar de la versión web",
-          "Solo si usas esta opción, el nombre de usuario que escribas se envía a meu-checkin-diario.vercel.app para buscar los check-ins, las actividades y las metas guardados allí."
-        ],
-        [
           "Compra de PRO",
           "El pago lo gestiona la App Store o Google Play, según las reglas de cada tienda. No recibimos tus datos de pago. La app solo pregunta a la tienda si tu cuenta tiene PRO y guarda la respuesta en el dispositivo."
         ],
@@ -242,10 +230,6 @@
         [
           "Sauvegarde manuelle",
           "Quand vous touchez « Enregistrer une sauvegarde », l’app crée un fichier et vous choisissez où l’envoyer."
-        ],
-        [
-          "Importer de la version web",
-          "Uniquement si vous utilisez cette option, le nom d’utilisateur saisi est envoyé à meu-checkin-diario.vercel.app pour récupérer les check-ins, activités et objectifs qui y sont enregistrés."
         ],
         [
           "Achat de PRO",
@@ -319,10 +303,6 @@
           "Wenn du auf „Backup speichern“ tippst, erstellt die App eine Datei und du wählst, wohin sie gesendet wird."
         ],
         [
-          "Aus der Webversion importieren",
-          "Nur wenn du diese Option nutzt, wird der eingegebene Benutzername an meu-checkin-diario.vercel.app gesendet, um die dort gespeicherten Check-ins, Aktivitäten und Ziele abzurufen."
-        ],
-        [
           "Kauf von PRO",
           "Die Zahlung wird über den App Store oder Google Play nach den Regeln des jeweiligen Stores abgewickelt. Wir erhalten deine Zahlungsdaten nicht. Die App fragt den Store nur, ob dein Konto PRO hat, und speichert die Antwort auf dem Gerät."
         ],
@@ -394,10 +374,6 @@
           "点按“保存备份”后，App 会创建一个文件，由你选择发送到哪里。"
         ],
         [
-          "从网页版导入",
-          "只有在你使用此选项时，所输入的用户名才会发送到 meu-checkin-diario.vercel.app，用于获取保存在那里的打卡记录、活动和目标。"
-        ],
-        [
           "购买 PRO",
           "付款由 App Store 或 Google Play 按各自规则处理。我们不会收到你的付款信息。App 只会向商店查询你的账户是否拥有 PRO，并将结果保存在设备上。"
         ],
@@ -467,10 +443,6 @@
         [
           "手動バックアップ",
           "「バックアップを保存」をタップするとファイルが作成され、送り先を選べます。"
-        ],
-        [
-          "ウェブ版からの読み込み",
-          "この機能を使う場合に限り、入力したユーザー名がmeu-checkin-diario.vercel.appに送信され、そこに保存されているチェックイン、アクティビティ、目標を取得します。"
         ],
         [
           "PROの購入",
