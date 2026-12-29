@@ -451,6 +451,11 @@ h2 {
   background: #0c2418;
 }
 
+/* Só no body: um fundo no html faria o do body cobrir a comemoração */
+body:has(.celebration) {
+  background: #0c2418;
+}
+
 .celebration canvas {
   display: block;
   width: 100%;

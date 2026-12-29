@@ -4,6 +4,9 @@ import { useEffect, useRef } from "react";
 
 const COLORS = ["#c4f07a", "#ffd166", "#ff7a59", "#7cc6fe", "#ff9ecb", "#ffffff"];
 
+// Igual ao fundo de .celebration em globals.css
+const BACKGROUND = "#0c2418";
+
 const random = (min, max) => min + Math.random() * (max - min);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -118,6 +121,18 @@ export default function Celebration({ paused }) {
   const canvasRef = useRef(null);
   const pausedRef = useRef(paused);
   const resumeRef = useRef(() => {});
+
+  // Pinta as barras do navegador com o fundo da comemoração enquanto ela existir.
+  // Alguns navegadores usam o theme-color; outros, o fundo do body (globals.css).
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    const previous = meta.content;
+    meta.content = BACKGROUND;
+    return () => {
+      meta.content = previous;
+    };
+  }, []);
 
   useEffect(() => {
     pausedRef.current = paused;
