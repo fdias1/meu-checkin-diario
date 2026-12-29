@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import confetti from "canvas-confetti";
 import Calendar from "../components/Calendar";
 import Celebration from "../components/Celebration";
@@ -12,8 +12,6 @@ import { formatLong, getStreaks, toDateKey } from "@/lib/dates";
 
 const TOTAL_GOAL = 300;
 const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,30}$/;
-
-const isDev = process.env.NODE_ENV === "development";
 
 const pluralDays = (count) => `${count} ${count === 1 ? "dia" : "dias"}`;
 
@@ -32,8 +30,6 @@ function triggerConfetti() {
 
 export default function UserCheckinPage() {
   const username = useParams()?.username;
-  // Só em desenvolvimento: /usuario?meta=batida simula a meta concluída.
-  const simulateGoal = useSearchParams().get("meta") === "batida" && isDev;
   const isValid = USERNAME_REGEX.test(username ?? "");
 
   const [checkinDates, setCheckinDates] = useState([]);
@@ -116,10 +112,9 @@ export default function UserCheckinPage() {
   const today = new Date();
   const currentYear = today.getFullYear();
   // A meta é anual; as sequências usam todo o histórico para não quebrar na virada.
-  const yearCount = checkinDates.filter((date) =>
+  const count = checkinDates.filter((date) =>
     date.startsWith(`${currentYear}-`)
   ).length;
-  const count = simulateGoal ? Math.max(yearCount, TOTAL_GOAL) : yearCount;
   const isCelebrating = !loading && !loadFailed && count >= TOTAL_GOAL;
   const remaining = Math.max(TOTAL_GOAL - count, 0);
   const hasCheckedInToday = checkinDates.includes(toDateKey(today));
