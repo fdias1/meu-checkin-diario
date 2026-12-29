@@ -1269,3 +1269,15 @@ fieldset {
     transition: none !important;
   }
 }
+
+/* Termos e privacidade do app */
+.legal {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 720px;
+}
+
+.legal h2 {
+  margin-bottom: 0.35rem;
+  font-size: 1.2rem;
+}
