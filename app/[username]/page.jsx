@@ -45,6 +45,7 @@ export default function UserCheckinPage() {
   const [success, setSuccess] = useState(false);
   const [effectPaused, setEffectPaused] = useState(false);
   const successTimer = useRef(null);
+  const scrollRef = useRef(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -81,6 +82,8 @@ export default function UserCheckinPage() {
       "",
       window.location.pathname + (nextTab === "atividades" ? ACTIVITIES_HASH : "")
     );
+    // No celular quem rola é o contêiner; no desktop, a página
+    scrollRef.current?.scrollTo(0, 0);
     window.scrollTo(0, 0);
   };
 
@@ -148,68 +151,72 @@ export default function UserCheckinPage() {
       : yearCheckins.length >= goals.activities);
 
   return (
-    <main className={`page ${isGoalMet ? "is-celebrating" : ""}`}>
-      {isGoalMet && <Celebration paused={effectPaused} />}
+    <div className={isGoalMet ? "is-celebrating" : undefined}>
+      <div className="app-scroll" ref={scrollRef}>
+        <main className="page">
+          {isGoalMet && <Celebration paused={effectPaused} />}
 
-      <header className="page-header">
-        <Link href="/" className="page-brand">
-          Meu Check-in Diário
-        </Link>
-        <h1>@{username}</h1>
-        {isGoalMet && (
-          <button
-            className="motion-toggle"
-            onClick={() => setEffectPaused((paused) => !paused)}
-            aria-label={effectPaused ? "Retomar animação" : "Pausar animação"}
-            title={effectPaused ? "Retomar animação" : "Pausar animação"}
-          >
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-              <path
-                d={effectPaused ? "M4 2.5v11l9-5.5z" : "M4 3h3v10H4zM9 3h3v10H9z"}
-                fill="currentColor"
-              />
-            </svg>
-          </button>
-        )}
-      </header>
+          <header className="page-header">
+            <Link href="/" className="page-brand">
+              Meu Check-in Diário
+            </Link>
+            <h1>@{username}</h1>
+            {isGoalMet && (
+              <button
+                className="motion-toggle"
+                onClick={() => setEffectPaused((paused) => !paused)}
+                aria-label={effectPaused ? "Retomar animação" : "Pausar animação"}
+                title={effectPaused ? "Retomar animação" : "Pausar animação"}
+              >
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path
+                    d={effectPaused ? "M4 2.5v11l9-5.5z" : "M4 3h3v10H4zM9 3h3v10H9z"}
+                    fill="currentColor"
+                  />
+                </svg>
+              </button>
+            )}
+          </header>
 
-      {loading ? (
-        <PageSkeleton />
-      ) : loadFailed ? (
-        <div className="notice" role="alert">
-          <h2>Não foi possível carregar seus dados</h2>
-          <p>Verifique sua conexão e tente de novo.</p>
-          <button className="button button-primary" onClick={fetchData}>
-            Tentar de novo
-          </button>
-        </div>
-      ) : tab === "checkins" ? (
-        <CheckinsTab
-          activities={activities}
-          doneByDate={doneByDate}
-          count={dayCount}
-          goal={goals.days}
-          isGoalMet={isGoalMet}
-          today={today}
-          onCheckin={registerCheckin}
-        />
-      ) : (
-        <ActivitiesTab
-          activities={activities}
-          goals={goals}
-          checkins={yearCheckins}
-          isGoalMet={isGoalMet}
-          year={currentYear}
-          onSaveActivities={(activities) => saveSettings({ activities })}
-          onSaveGoals={(goals) => saveSettings({ goals })}
-        />
-      )}
+          {loading ? (
+            <PageSkeleton />
+          ) : loadFailed ? (
+            <div className="notice" role="alert">
+              <h2>Não foi possível carregar seus dados</h2>
+              <p>Verifique sua conexão e tente de novo.</p>
+              <button className="button button-primary" onClick={fetchData}>
+                Tentar de novo
+              </button>
+            </div>
+          ) : tab === "checkins" ? (
+            <CheckinsTab
+              activities={activities}
+              doneByDate={doneByDate}
+              count={dayCount}
+              goal={goals.days}
+              isGoalMet={isGoalMet}
+              today={today}
+              onCheckin={registerCheckin}
+            />
+          ) : (
+            <ActivitiesTab
+              activities={activities}
+              goals={goals}
+              checkins={yearCheckins}
+              isGoalMet={isGoalMet}
+              year={currentYear}
+              onSaveActivities={(activities) => saveSettings({ activities })}
+              onSaveGoals={(goals) => saveSettings({ goals })}
+            />
+          )}
+        </main>
+      </div>
 
       <TabBar active={tab} onChange={changeTab} />
 
       <div className="toast-region" role="status">
         {success && <div className="toast">Check-in registrado</div>}
       </div>
-    </main>
+    </div>
   );
 }

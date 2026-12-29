@@ -48,6 +48,13 @@ input {
   color: inherit;
 }
 
+/* Dois toques rápidos são dois toques, não zoom */
+a,
+button,
+label {
+  touch-action: manipulation;
+}
+
 :focus-visible {
   outline: 3px solid var(--green);
   outline-offset: 2px;
@@ -128,6 +135,18 @@ h2 {
 
 .summary :focus-visible {
   outline-color: #fff;
+}
+
+/* No celular, o conteúdo rola aqui dentro e não no documento. Se o documento
+   rolasse, o navegador recolheria a própria barra e, no Safari do iPhone, o toque
+   seguinte perto da borda de baixo só a reabriria, sem chegar à barra de abas. */
+@media (hover: none) and (pointer: coarse) {
+  .app-scroll {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
 }
 
 /* Página do usuário */
@@ -251,8 +270,11 @@ h2 {
   transition: flex-grow 0.5s ease, opacity 0.15s ease;
 }
 
-.storage-segment:hover {
-  opacity: 0.85;
+/* Só com mouse: no toque, o hover ficaria preso na última porção tocada */
+@media (hover: hover) {
+  .storage-segment:hover {
+    opacity: 0.85;
+  }
 }
 
 .storage-segment[aria-pressed="true"] {
@@ -294,7 +316,6 @@ h2 {
   overflow-wrap: anywhere;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   transform: translateX(-50%);
-  animation: balloon-in 0.15s ease-out;
 }
 
 .balloon-arrow {
@@ -306,13 +327,6 @@ h2 {
   height: 14px;
   background: #fff;
   transform: translateX(-50%) rotate(45deg);
-  animation: balloon-in 0.15s ease-out;
-}
-
-@keyframes balloon-in {
-  from {
-    opacity: 0;
-  }
 }
 
 /* Metas por atividade */
@@ -1061,11 +1075,12 @@ fieldset {
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.tab:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .tab:not([aria-current="page"]):hover {
+    color: var(--ink);
+  }
 }
 
 .tab[aria-current="page"] {

@@ -62,7 +62,9 @@ export default function StorageBar({ segments, goal, year }) {
 
       <div role="status">
         {active && (
-          <div style={{ "--x": `${selected.x}%` }}>
+          // A key recria o balão a cada atividade: reaproveitado, o Safari do
+          // iPhone pode continuar exibindo o texto da anterior
+          <div key={active.id ?? "none"} style={{ "--x": `${selected.x}%` }}>
             <span className="balloon-arrow" />
             <div className="balloon">
               <strong>{active.name}</strong>
