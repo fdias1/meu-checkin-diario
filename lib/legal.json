@@ -2,7 +2,7 @@
   "pt": {
     "locale": "pt-BR",
     "appName": "Check-in Diário",
-    "updated": "Última atualização: 29 de dezembro de 2026",
+    "updated": "Última atualização: 31 de dezembro de 2026",
     "privacy": {
       "title": "Política de privacidade",
       "sections": [
@@ -17,10 +17,6 @@
         [
           "Backup manual",
           "Ao tocar em “Salvar backup”, o app cria um arquivo e você escolhe para onde enviá-lo."
-        ],
-        [
-          "Compra do PRO",
-          "O pagamento é feito pela App Store ou pelo Google Play, conforme as regras de cada loja. Não recebemos seus dados de pagamento. O app só pergunta à loja se a sua conta tem o PRO e guarda a resposta no aparelho."
         ],
         [
           "Como apagar",
@@ -48,14 +44,6 @@
           "Os registros ficam só no seu aparelho e não temos cópia deles. Se você perder o aparelho ou remover o app sem um backup, não conseguimos recuperá-los."
         ],
         [
-          "Compra do PRO",
-          "O PRO é opcional e libera recursos extras com um único pagamento, sem assinatura. O preço aparece antes da compra. Quem comprou pode restaurar o PRO em outros aparelhos com a mesma conta da loja, mas a compra feita na App Store não vale no Google Play, nem o contrário. Pedidos de reembolso são feitos à loja."
-        ],
-        [
-          "Códigos de cortesia",
-          "Um código de cortesia libera o PRO por tempo limitado, contado a partir do resgate. No fim do prazo, o PRO é desligado sem cobrança nem renovação, e seus registros, atividades e metas são mantidos. O código é resgatado na loja do seu aparelho e segue as regras dela."
-        ],
-        [
           "Uso permitido",
           "Você pode usar o app para fins pessoais. Não é permitido copiar, revender ou distribuir versões modificadas dele sem autorização."
         ],
@@ -77,7 +65,7 @@
   "en": {
     "locale": "en-US",
     "appName": "Daily Check-in",
-    "updated": "Last updated: December 29, 2026",
+    "updated": "Last updated: December 31, 2026",
     "privacy": {
       "title": "Privacy policy",
       "sections": [
@@ -92,10 +80,6 @@
         [
           "Manual backup",
           "When you tap “Save backup”, the app creates a file and you choose where to send it."
-        ],
-        [
-          "PRO purchase",
-          "Payment is handled by the App Store or Google Play, under each store’s rules. We don’t receive your payment details. The app only asks the store whether your account has PRO and keeps the answer on your device."
         ],
         [
           "How to delete",
@@ -123,14 +107,6 @@
           "Your records stay only on your device and we don’t have a copy. If you lose the device or remove the app without a backup, we can’t recover them."
         ],
         [
-          "PRO purchase",
-          "PRO is optional and unlocks extra features with a single payment, no subscription. The price is shown before you buy. If you bought PRO, you can restore it on other devices with the same store account, but a purchase made on the App Store isn’t valid on Google Play, or the other way around. Refund requests are made to the store."
-        ],
-        [
-          "Complimentary codes",
-          "A complimentary code unlocks PRO for a limited time, starting when you redeem it. When the time is up, PRO turns off with no charge or renewal, and your records, activities and goals are kept. The code is redeemed in your device’s store, under that store’s rules."
-        ],
-        [
           "Permitted use",
           "You may use the app for personal purposes. Copying, reselling or distributing modified versions without permission is not allowed."
         ],
@@ -152,7 +128,7 @@
   "es": {
     "locale": "es",
     "appName": "Check-in Diario",
-    "updated": "Última actualización: 29 de diciembre de 2026",
+    "updated": "Última actualización: 31 de diciembre de 2026",
     "privacy": {
       "title": "Política de privacidad",
       "sections": [
@@ -167,10 +143,6 @@
         [
           "Copia manual",
           "Al tocar “Guardar copia”, la app crea un archivo y tú eliges adónde enviarlo."
-        ],
-        [
-          "Compra de PRO",
-          "El pago lo gestiona la App Store o Google Play, según las reglas de cada tienda. No recibimos tus datos de pago. La app solo pregunta a la tienda si tu cuenta tiene PRO y guarda la respuesta en el dispositivo."
         ],
         [
           "Cómo borrar",
@@ -198,14 +170,6 @@
           "Los registros están solo en tu dispositivo y no tenemos copia de ellos. Si pierdes el dispositivo o eliminas la app sin una copia, no podemos recuperarlos."
         ],
         [
-          "Compra de PRO",
-          "PRO es opcional y desbloquea funciones extra con un único pago, sin suscripción. El precio aparece antes de la compra. Quien lo compró puede restaurarlo en otros dispositivos con la misma cuenta de la tienda, pero la compra hecha en la App Store no vale en Google Play, ni al revés. Los reembolsos se solicitan a la tienda."
-        ],
-        [
-          "Códigos de cortesía",
-          "Un código de cortesía activa PRO por tiempo limitado, a partir del canje. Al terminar el plazo, PRO se desactiva sin cobros ni renovación, y se conservan tus registros, actividades y metas. El código se canjea en la tienda de tu dispositivo, según sus reglas."
-        ],
-        [
           "Uso permitido",
           "Puedes usar la app para fines personales. No se permite copiar, revender ni distribuir versiones modificadas sin autorización."
         ],
@@ -227,7 +191,7 @@
   "fr": {
     "locale": "fr",
     "appName": "Check-in du jour",
-    "updated": "Dernière mise à jour : 29 décembre 2026",
+    "updated": "Dernière mise à jour : 31 décembre 2026",
     "privacy": {
       "title": "Confidentialité",
       "sections": [
@@ -242,10 +206,6 @@
         [
           "Sauvegarde manuelle",
           "Quand vous touchez « Enregistrer une sauvegarde », l’app crée un fichier et vous choisissez où l’envoyer."
-        ],
-        [
-          "Achat de PRO",
-          "Le paiement est géré par l’App Store ou Google Play, selon les règles de chaque boutique. Nous ne recevons pas vos données de paiement. L’app demande seulement à la boutique si votre compte possède PRO et conserve la réponse sur l’appareil."
         ],
         [
           "Comment supprimer",
@@ -273,14 +233,6 @@
           "Les données restent uniquement sur votre appareil et nous n’en avons aucune copie. Si vous perdez l’appareil ou supprimez l’app sans sauvegarde, nous ne pouvons pas les récupérer."
         ],
         [
-          "Achat de PRO",
-          "PRO est facultatif et débloque des fonctions supplémentaires avec un paiement unique, sans abonnement. Le prix est affiché avant l’achat. Après l’achat, vous pouvez restaurer PRO sur d’autres appareils avec le même compte de la boutique, mais un achat fait sur l’App Store n’est pas valable sur Google Play, et inversement. Les demandes de remboursement se font auprès de la boutique."
-        ],
-        [
-          "Codes offerts",
-          "Un code offert active PRO pour une durée limitée, à compter de son utilisation. À la fin, PRO est désactivé sans frais ni renouvellement, et vos données, activités et objectifs sont conservés. Le code s’utilise dans la boutique de votre appareil, selon ses règles."
-        ],
-        [
           "Utilisation autorisée",
           "Vous pouvez utiliser l’app à des fins personnelles. Il est interdit d’en copier, revendre ou distribuer des versions modifiées sans autorisation."
         ],
@@ -302,7 +254,7 @@
   "de": {
     "locale": "de",
     "appName": "Tages-Check-in",
-    "updated": "Zuletzt aktualisiert: 29. Dezember 2026",
+    "updated": "Zuletzt aktualisiert: 31. Dezember 2026",
     "privacy": {
       "title": "Datenschutz",
       "sections": [
@@ -317,10 +269,6 @@
         [
           "Manuelles Backup",
           "Wenn du auf „Backup speichern“ tippst, erstellt die App eine Datei und du wählst, wohin sie gesendet wird."
-        ],
-        [
-          "Kauf von PRO",
-          "Die Zahlung wird über den App Store oder Google Play nach den Regeln des jeweiligen Stores abgewickelt. Wir erhalten deine Zahlungsdaten nicht. Die App fragt den Store nur, ob dein Konto PRO hat, und speichert die Antwort auf dem Gerät."
         ],
         [
           "So löschst du Daten",
@@ -348,14 +296,6 @@
           "Die Einträge liegen nur auf deinem Gerät und wir haben keine Kopie davon. Wenn du das Gerät verlierst oder die App ohne Backup entfernst, können wir sie nicht wiederherstellen."
         ],
         [
-          "Kauf von PRO",
-          "PRO ist optional und schaltet mit einer einmaligen Zahlung zusätzliche Funktionen frei, ohne Abo. Der Preis wird vor dem Kauf angezeigt. Nach dem Kauf kannst du PRO auf anderen Geräten mit demselben Store-Konto wiederherstellen. Ein Kauf im App Store gilt jedoch nicht bei Google Play und umgekehrt. Erstattungen beantragst du beim Store."
-        ],
-        [
-          "Gratiscodes",
-          "Ein Gratiscode schaltet PRO für begrenzte Zeit ab dem Einlösen frei. Danach endet PRO ohne Kosten und ohne Verlängerung; deine Einträge, Aktivitäten und Ziele bleiben erhalten. Der Code wird im Store deines Geräts nach dessen Regeln eingelöst."
-        ],
-        [
           "Erlaubte Nutzung",
           "Du darfst die App für persönliche Zwecke nutzen. Es ist nicht erlaubt, sie ohne Genehmigung zu kopieren, weiterzuverkaufen oder in veränderter Form zu verbreiten."
         ],
@@ -377,7 +317,7 @@
   "zh": {
     "locale": "zh-CN",
     "appName": "每日打卡",
-    "updated": "最后更新：2026 年 12 月 29 日",
+    "updated": "最后更新：2026 年 12 月 31 日",
     "privacy": {
       "title": "隐私政策",
       "sections": [
@@ -392,10 +332,6 @@
         [
           "手动备份",
           "点按“保存备份”后，App 会创建一个文件，由你选择发送到哪里。"
-        ],
-        [
-          "购买 PRO",
-          "付款由 App Store 或 Google Play 按各自规则处理。我们不会收到你的付款信息。App 只会向商店查询你的账户是否拥有 PRO，并将结果保存在设备上。"
         ],
         [
           "如何删除",
@@ -423,14 +359,6 @@
           "记录只保存在你的设备上，我们没有副本。如果你丢失设备，或在没有备份的情况下移除 App，我们无法恢复这些记录。"
         ],
         [
-          "购买 PRO",
-          "PRO 是可选项目，一次付费即可解锁更多功能，无需订阅。购买前会显示价格。购买后，你可以使用同一商店账户在其他设备上恢复 PRO，但在 App Store 的购买不适用于 Google Play，反之亦然。退款请向商店申请。"
-        ],
-        [
-          "赠送代码",
-          "赠送代码可在限定时间内解锁 PRO，自兑换时起计算。到期后 PRO 会自动关闭，不收费也不续订，你的记录、活动和目标都会保留。代码在你设备的应用商店中兑换，并遵循该商店的规则。"
-        ],
-        [
           "允许的用途",
           "你可以将本 App 用于个人用途。未经授权，不得复制、转售或分发其修改版本。"
         ],
@@ -452,7 +380,7 @@
   "ja": {
     "locale": "ja",
     "appName": "毎日チェックイン",
-    "updated": "最終更新日：2026年12月29日",
+    "updated": "最終更新日：2026年12月31日",
     "privacy": {
       "title": "プライバシーポリシー",
       "sections": [
@@ -467,10 +395,6 @@
         [
           "手動バックアップ",
           "「バックアップを保存」をタップするとファイルが作成され、送り先を選べます。"
-        ],
-        [
-          "PROの購入",
-          "支払いはApp StoreまたはGoogle Playが、各ストアの規約に従って処理します。当方が支払い情報を受け取ることはありません。アプリは、お使いのアカウントにPROがあるかをストアに確認し、その結果をデバイスに保存するだけです。"
         ],
         [
           "削除の方法",
@@ -496,14 +420,6 @@
         [
           "データの管理について",
           "記録はお使いのデバイスにのみ保存され、当方はその控えを持っていません。デバイスを紛失した場合や、バックアップなしでアプリを削除した場合、記録を復元することはできません。"
-        ],
-        [
-          "PROの購入",
-          "PROは任意で、一度の支払いで追加機能が使えるようになります。サブスクリプションではありません。価格は購入前に表示されます。購入後は、同じストアアカウントを使うほかのデバイスでPROを復元できますが、App Storeでの購入はGoogle Playでは無効で、その逆も同様です。返金はストアに申請してください。"
-        ],
-        [
-          "無料コード",
-          "無料コードを使うと、使用した時点から一定期間PROを利用できます。期間が終わるとPROは無効になりますが、料金や自動更新はなく、記録、アクティビティ、目標はそのまま残ります。コードはお使いのデバイスのストアで、その規約に従って使用します。"
         ],
         [
           "許可される利用",
